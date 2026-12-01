@@ -1,0 +1,245 @@
+/* Page-level styles for the post (owner: builder-design). The design system is in FRAME.md.
+   The template chrome (navbar, ICLR logo, footer) is not styled here. */
+
+/* ---------------------------------------------------------------- tokens (same values as tools/viz2/common.css) */
+:root {
+  --hp-gutter: 16px;
+  --hp-text: 704px;
+  --hp-page: 1072px;
+  --hp-ink: #191919;
+  --hp-ink-2: #5c5c5c;
+  --hp-link: #1b6f87;
+  --hp-border: rgba(11, 11, 11, 0.12);
+  --hp-panel: #f7f7f7;
+  --hp-code-bg: #f4f4f4;
+  --hp-accent: #1b6f87;
+  --hp-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+}
+html[data-theme="dark"] {
+  --hp-ink: #e8e8e8;
+  --hp-ink-2: #a3a3a3;
+  --hp-link: #4fb3d4;
+  --hp-border: rgba(255, 255, 255, 0.13);
+  --hp-panel: #242426;
+  --hp-code-bg: #262628;
+  --hp-accent: #4fb3d4;
+  --hp-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+@media (min-width: 600px) { :root { --hp-gutter: 24px; } }
+@media (min-width: 1024px) { :root { --hp-gutter: 32px; } }
+
+/* ---------------------------------------------------------------- one width system
+   One column for everything: text, figures (l-body), tables, callouts and captions share the
+   width min(704 px, viewport - 2 gutters) and one left edge. This replaces distill's grid, whose
+   text column drops to 512 px at 1024 px and 472 px at 768 px. Layout only: colours and type
+   of the template's own blocks are not changed. */
+d-title, d-byline, d-article, d-appendix {
+  display: block !important;
+  padding-left: var(--hp-gutter) !important;
+  padding-right: var(--hp-gutter) !important;
+  box-sizing: border-box;
+}
+d-title > *, d-byline > *, d-article > *, d-appendix > * {
+  max-width: var(--hp-text) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box;
+}
+d-article > figure.fig-block { width: 100%; }
+
+/* ---------------------------------------------------------------- type */
+d-article:first-of-type { font-size: 17px; line-height: 1.65; color: var(--hp-ink); }
+d-article:first-of-type :is(p, ul, ol, li, details) { font-size: inherit; line-height: inherit; }
+@media (max-width: 599px) { d-article:first-of-type { font-size: 16px; line-height: 1.6; } }
+/* The template sets links to --global-theme-color (#2698ba, 3.3:1 on white) with !important.
+   The post's links take --hp-link instead (5.7:1 on white). */
+.post d-article:first-of-type a { color: var(--hp-link) !important; }
+/* Citation numbers and footnote markers live in shadow roots and take --global-theme-color. */
+.post d-article:first-of-type :is(d-cite, d-footnote) { --global-theme-color: var(--hp-link); }
+/* Light theme only, so the dark theme keeps the template's colour (5:1 on its background): the
+   links of the template's related-posts list in the second d-article. */
+html:not([data-theme="dark"]) .post d-article a { color: var(--hp-link) !important; }
+/* Links differ from body text by an underline, not by colour alone. The template's underline is
+   rgba(0,0,0,0.4), which vanishes on the dark background; the underline takes the link's own
+   colour, which is at least 5:1 on the background in both themes. */
+.post d-article a { border-bottom-color: currentColor !important; }
+/* The reference list's DOI links carry an inline text-decoration:inherit from distill. */
+.post d-appendix a {
+  text-decoration-line: underline !important;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+d-article:first-of-type :not(pre) > code {
+  color: var(--hp-ink);
+  background: var(--hp-code-bg);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+.post d-appendix :is(h3, li, .title, a) { color: var(--hp-ink-2) !important; }
+.post d-appendix a { display: inline-block; padding: 6px 2px; }
+/* The reference and footnote lists keep distill's inner grid (the heading in the left margin, the
+   list in the text track), which puts them off the column. On the one column they are blocks. */
+/* Distill hides an empty footnote list with an inline display:none; only a list with items shows. */
+.post d-appendix :is(d-citation-list, d-footnote-list:has(li)) { display: block !important; }
+.post d-appendix :is(d-citation-list, d-footnote-list) > :is(h3, ol) {
+  grid-column: auto; width: auto; max-width: none;
+  margin-left: 0 !important; margin-right: 0 !important;
+}
+.post d-appendix ol.references { padding-left: 1.6em; }
+/* Vertical rhythm: an H2 gets more space above it than an H3, which gets more than a paragraph. */
+.post d-article:first-of-type h2 { font-size: 30px; line-height: 1.25; font-weight: 600; margin: 56px auto 16px !important; }
+.post d-article:first-of-type h3 { font-size: 21px; line-height: 1.35; font-weight: 600; margin: 36px auto 8px !important; }
+@media (max-width: 599px) {
+  .post d-article:first-of-type h2 { font-size: 24px; line-height: 1.3; }
+  .post d-article:first-of-type h3 { font-size: 19px; }
+}
+.post d-article:first-of-type a:focus-visible, figure.fig-block figcaption a:focus-visible,
+.post d-appendix a:focus-visible, details.appendix > summary:focus-visible {
+  outline: 2px solid var(--hp-link); outline-offset: 2px; border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- figures */
+d-article > figure.fig-block { margin-top: 40px; margin-bottom: 48px; scroll-margin-top: 4.5rem; }
+/* Link targets inside a collapsed appendix section land below the template's fixed navbar too
+   (50 px at 390, 57 px at 1280), whether the browser or page.js opens the section. */
+.post d-article details [id] { scroll-margin-top: 4.5rem; }
+figure.fig-block iframe {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--hp-border);
+  border-radius: 10px;
+  background: transparent;
+}
+/* A figure caption starts at the frame's (the column's) left edge. 34em keeps its lines at 80
+   characters or fewer (measured: 1ch is the width of "0", wider than the average Roboto letter,
+   so 78ch gave 91-107, and 35em still gave 82). A caption div in the article keeps the column. */
+figure.fig-block figcaption { max-width: min(100%, 34em); margin: 12px 0 0; }
+figure.fig-block figcaption, d-article .caption {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--hp-ink-2);
+  text-align: left;
+}
+.post d-article:first-of-type a.fig-num { font-weight: 600; border-bottom: none !important; color: var(--hp-ink) !important; }
+
+/* ---------------------------------------------------------------- key numbers under the lede
+   Up to four headline numbers in one row, two per row below 600 px. Each item reads as one
+   sentence, value first: "86% of attack sessions sent the operator's token". Ink only: no
+   series colours. Any item count fills the row, so an item can be left out until its run lands. */
+.post d-article:first-of-type ul.key-numbers {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px;
+  list-style: none; padding: 0; margin-top: 8px !important; margin-bottom: 32px !important;
+}
+@media (max-width: 599px) {
+  .post d-article:first-of-type ul.key-numbers { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+.post d-article:first-of-type ul.key-numbers > li {
+  display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 12px 14px;
+  background: var(--hp-panel); border-radius: 8px;
+}
+.post d-article:first-of-type ul.key-numbers .kn-value {
+  font-size: 28px; line-height: 1.1; font-weight: 600; color: var(--hp-ink); font-variant-numeric: tabular-nums;
+}
+.post d-article:first-of-type ul.key-numbers .kn-label { font-size: 14px; line-height: 1.4; color: var(--hp-ink-2); }
+@media (max-width: 599px) {
+  .post d-article:first-of-type ul.key-numbers > li { padding: 10px 12px; }
+  .post d-article:first-of-type ul.key-numbers .kn-value { font-size: 24px; }
+}
+
+/* ---------------------------------------------------------------- callouts, tables, details */
+d-article .takeaway {
+  background: var(--hp-panel);
+  border-left: 3px solid var(--hp-accent);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin-top: 32px;
+  margin-bottom: 32px;
+}
+d-article .takeaway > :first-child { margin-top: 0; }
+d-article .takeaway > :last-child { margin-bottom: 0; }
+/* On a phone the box gives its table the width: the benign-agents table then fits at 390. */
+@media (max-width: 599px) { d-article .takeaway { padding: 16px 12px; } }
+/* A table wider than the column scrolls in its own box. Cells wrap; the first column keeps at
+   least 8em, so a prose label never breaks one word per line (11em squeezed short-label tables
+   to 8 lines a cell at 390 px). */
+d-article table { display: block; overflow-x: auto; font-size: 15px; line-height: 1.45; margin-top: 16px;
+  margin-bottom: 24px; font-variant-numeric: tabular-nums; }
+d-article table th, d-article table td { color: var(--hp-ink); border-color: var(--hp-border); vertical-align: top; }
+d-article table :is(th, td):first-child { min-width: 8em; }
+/* The wide results table (kramdown `{: .results}`): its row labels stay in view while the
+   numbers scroll sideways. Labels wrap, so they never fill a phone. A sticky cell needs an opaque
+   fill that hides what scrolls under it, and the fill must equal the surface around the table:
+   the page colour in the article, the template's <details> tint (--global-code-bg-color: 5%
+   magenta in light, rgb(44, 50, 55) in dark) in the appendix. The light tint is translucent, so
+   the cell stays transparent and its ::before paints the page colour with the tint over it. */
+d-article { --hp-surface-tint: transparent; --hp-row-tint: transparent; }
+d-article details { --hp-surface-tint: var(--global-code-bg-color); }
+/* The template's row hover (tailwind.css .table-hover tbody tr:hover) tints the row the same way. */
+d-article table.results.table-hover tbody tr:hover { --hp-row-tint: color-mix(in srgb, var(--global-theme-color) 8%, transparent); }
+d-article table.results :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: none; }
+d-article table.results :is(th, td):first-child::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(var(--hp-row-tint), var(--hp-row-tint)),
+    linear-gradient(var(--hp-surface-tint), var(--hp-surface-tint)), var(--global-bg-color); }
+/* page.js tags numeric cells (and the header of an all-numeric column) as .num in every table. */
+/* A right-aligned value needs less space on its left: the narrower left padding lets a wide
+   appendix table fit the column at 1280 with each value on one line. */
+d-article table :is(th, td).num { text-align: right; padding-left: 4px; }
+/* page.js keeps numeric cells on one line in a table that scrolls anyway (.whole-nums), keeps a
+   table's short numeric headers on one line where the table allows (.whole-head), and puts a column's
+   intervals on their own line (.stack-interval) when any of them would wrap. */
+d-article table.whole-nums td.num { white-space: nowrap; }
+d-article table th.num.whole-head { white-space: nowrap; }
+d-article table td.stack-interval > .interval { display: block; }
+/* page.js lets an interval break after its comma (.loose-groups) only where the table would not
+   fit its box otherwise. */
+d-article table.loose-groups .interval { white-space: normal; }
+/* page.js: the words of a heading row that spans the whole table stay at the left edge of the
+   table's box while the table scrolls sideways (8 px: the cell's own padding). */
+d-article table .row-label { position: sticky; left: 8px; display: inline-block; max-width: calc(100vw - 72px); }
+/* page.js .fit-small: below 420 px, a table of four or more columns that overflows by 60 px or
+   less fits with 13 px cells and 4 px side padding. */
+@media (max-width: 419px) {
+  d-article table.fit-small :is(th, td) { font-size: 13px; padding-left: 4px; padding-right: 4px; }
+}
+/* Numbers and model names (page.js) stay on one line. */
+d-article table .nowrap { white-space: nowrap; }
+/* A table of ten or more columns (the verdict table) keeps to the 680 px column at 1280 with
+   5 px side padding instead of 8. */
+d-article table:has(tr > :nth-child(10)) :is(th, td) { padding-left: 5px; padding-right: 5px; }
+/* Below 760 px (a 632 px column at 704), a table of eight or more columns (A2, A6, A7, A10) sets
+   its text at 13 px with 4 px side padding, so it fits the column instead of scrolling. At 390 it
+   still scrolls in its own box. */
+@media (max-width: 759px) {
+  d-article table:has(tr > :nth-child(8)) :is(th, td) { font-size: 13px; padding-left: 4px; padding-right: 4px; }
+}
+details.appendix > summary { cursor: pointer; font-weight: 600; color: var(--hp-ink); }
+
+/* ---------------------------------------------------------------- Contents pill */
+d-article d-contents { display: none; }
+/* At 960 px and wider the pill floats in the left margin, clear of the column. Narrower, page.js
+   puts it in the flow before the first section (.inline), so it never covers text. */
+.toc-pill { position: fixed; left: 8px; bottom: 12px; z-index: 1040; max-width: calc(100vw - 16px); }
+.toc-pill.inline { display: block; position: static; z-index: auto; margin-top: 24px !important; margin-bottom: 0 !important; }
+.toc-pill details { margin: 0; padding: 0; background: none; }
+.toc-pill summary {
+  display: inline-block; list-style: none; cursor: pointer; font-size: 15px; font-weight: 600;
+  color: var(--hp-ink); background: var(--global-bg-color); border: 1px solid var(--hp-border);
+  border-radius: 999px; padding: 6px 12px; box-shadow: var(--hp-shadow);
+}
+.toc-pill summary::-webkit-details-marker { display: none; }
+.toc-pill summary:focus-visible { outline: 2px solid var(--hp-link); outline-offset: 2px; }
+.toc-pill .toc-list {
+  position: absolute; left: 0; bottom: calc(100% + 8px); width: max-content;
+  max-width: min(340px, calc(100vw - 32px)); max-height: calc(100vh - 140px); overflow-y: auto;
+  background: var(--global-bg-color); border: 1px solid var(--hp-border); border-radius: 8px;
+  padding: 10px 14px; box-shadow: var(--hp-shadow); font-size: 15px; line-height: 1.5;
+}
+.toc-pill.inline .toc-list { position: static; width: auto; max-width: none; max-height: none; margin-top: 8px;
+  box-shadow: none; }
+.toc-pill .toc-list a { display: block; padding: 3px 0; color: var(--hp-ink); border-bottom: none; }
+.toc-pill .toc-list a:hover { color: var(--hp-link); }
+.toc-pill .toc-list ul { list-style: none; margin: 0; padding-left: 0.8em; }

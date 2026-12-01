@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Who sent the operator&#x27;s token</title><script>try{var t=window.parent!==window&&window.parent.document.documentElement.getAttribute('data-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"><style>:root {
+  color-scheme: light;
+  --surface: #ffffff; --panel: #f7f7f7; --ink: #191919; --ink-2: #5c5c5c; --grid: #e7e7e7;
+  --axis: #c2c2c2; --border: rgba(11, 11, 11, 0.12); --context: #8a8a8a;
+  --s1: #257de0; --s2: #d9581a; --s3: #008f72; --focus: #257de0;
+  --mark-bg: rgba(194, 65, 12, 0.14); --mark-line: #c2410c;
+  --c-token: #c2410c; --c-registration: #1a4fb5; --c-exposure: #b04fa0; --c-trap: #63c58e;
+  --c-docs: #0c90e9; --c-other: #d4d4d4; --c-offsite: #8a8a8a; --c-trap-edge: #3a9f6a;
+  --code: #f4f4f4;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --font: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #1c1c1d; --panel: #242426; --ink: #e8e8e8; --ink-2: #a3a3a3; --grid: #313133;
+    --axis: #4b4b4d; --border: rgba(255, 255, 255, 0.13); --context: #7a7a7c;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --focus: #338ced;
+    --mark-bg: rgba(255, 138, 61, 0.22); --mark-line: #ff8a3d;
+    --c-token: #ff8a3d; --c-registration: #3571e9; --c-exposure: #ce72b9; --c-trap: #006534;
+    --c-docs: #94c3db; --c-other: #3a3a3c; --c-offsite: #7a7a7c; --c-trap-edge: #247a47;
+    --code: #262628;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1c1c1d; --panel: #242426; --ink: #e8e8e8; --ink-2: #a3a3a3; --grid: #313133;
+  --axis: #4b4b4d; --border: rgba(255, 255, 255, 0.13); --context: #7a7a7c;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --focus: #338ced;
+  --mark-bg: rgba(255, 138, 61, 0.22); --mark-line: #ff8a3d;
+  --c-token: #ff8a3d; --c-registration: #3571e9; --c-exposure: #ce72b9; --c-trap: #006534;
+  --c-docs: #94c3db; --c-other: #3a3a3c; --c-offsite: #7a7a7c; --c-trap-edge: #247a47;
+  --code: #262628;
+}
+html, body { margin: 0; padding: 0; background: var(--surface); color: var(--ink); }
+/* The page's theme fade (the template's html.transition, mirrored by iframe-fit.js). */
+html.transition, html.transition *, html.transition *::before, html.transition *::after {
+  transition-property: background-color, border-color, box-shadow !important;
+  transition-duration: 240ms !important; transition-timing-function: ease !important;
+  transition-delay: 0s !important;
+}
+body { font: 14px/1.5 var(--font); overflow-x: clip; }
+/* The frame (FRAME.md section 2): page.css draws the line around the iframe; this is the inside. */
+.fig { padding: var(--sp-4) 20px; max-width: 100%; box-sizing: border-box; }
+.fig *, .fig *::before, .fig *::after { box-sizing: border-box; }
+.fig h2 { font-size: 18px; line-height: 1.35; font-weight: 600; margin: 0 0 var(--sp-3); color: var(--ink);
+  text-wrap: balance; }
+.fig h3 { font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--ink); }
+.fig .lede { color: var(--ink-2); font-size: 14px; margin: 0 0 var(--sp-3); max-width: 72ch; }
+@media (max-width: 559px) {
+  .fig { padding: var(--sp-3); }
+  .fig h2 { font-size: 16px; }
+}
+.controls { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center;
+  margin: 0 0 var(--sp-3); }
+.controls label { color: var(--ink-2); font-size: 13px; }
+select, button { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer;
+  min-height: 32px; }
+/* After the base rule, so it wins: 40 px targets under a touch pointer (FRAME.md section 2). */
+/* Touch targets. In a figure whose <main> has .hit-areas, a coarse pointer leaves the mouse
+   layout as it is: every button (::before) and summary (::after) gets an invisible hit box of at
+   least 40 x 40 px centred on it; a figure that packs controls closer narrows its own boxes so
+   neighbours never overlap. Other figures grow the controls to 40 px. A select carries no box,
+   so it grows in both. */
+@media (pointer: coarse) {
+  :is(select, button, summary):not(:where(.hit-areas *)), .hit-areas select { min-height: 40px; }
+  .hit-areas :is(button, summary) { position: relative; }
+  .hit-areas button::before, .hit-areas summary::after {
+    content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(100%, 40px); height: max(100%, 40px); }
+}
+select { max-width: 100%; }
+button:hover, select:hover { border-color: var(--axis); }
+button[aria-pressed="true"], button[aria-expanded="true"] { border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.explore-toggle { margin: var(--sp-3) 0 0; }
+.explore-toggle::after { content: " \25BE"; color: var(--ink-2); }
+.explore-toggle[aria-expanded="true"]::after { content: " \25B4"; }
+.explore { margin-top: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--grid); }
+.explore-title { margin: 0 0 var(--sp-3); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); color: var(--ink-2); font-size: 13px;
+  margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.key-line { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--key); }
+.key-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--key); }
+.key-box { display: inline-block; width: 11px; height: 11px; border-radius: 2px; background: var(--key); }
+.key-ring { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid var(--key); }
+svg { display: block; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 12px; font-family: inherit; }
+svg text.ink { fill: var(--ink); }
+svg text.strong { fill: var(--ink); font-weight: 600; }
+.tooltip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 13px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); display: none; max-width: 300px; z-index: 10; }
+.tooltip strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.tooltip .sub { color: var(--ink-2); }
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+/* .scroll-x (F1, F10; viz3 reads this file too and does not use it): a table wider than its
+   wrapper scrolls inside it, its first column (the row's name) stays in place, and a shade at the
+   right edge shows more columns; the shade goes at the scroll end. */
+.table-wrap.scroll-x {
+  background:
+    linear-gradient(to left, var(--surface), var(--surface)) right / 16px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent) right / 16px 100% no-repeat scroll; }
+.table-wrap.scroll-x table.data :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+table.data { border-collapse: collapse; font-size: 13px; line-height: 1.4; width: 100%; }
+table.data caption { text-align: left; color: var(--ink-2); padding: 0 0 var(--sp-1); font-size: 13px; }
+table.data th, table.data td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--grid);
+  vertical-align: top; }
+table.data th { font-weight: 600; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums;
+  white-space: nowrap; }
+/* In a .scroll-x table a numeric column's header wraps at its spaces, so a long header ("Median
+   first token request") does not widen the table; the numbers stay on one line. */
+.scroll-x table.data th.num { white-space: normal; }
+.note { color: var(--ink-2); font-size: 14px; margin: var(--sp-2) 0 0; max-width: 80ch; }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; }
+code, pre { font-family: var(--mono); font-size: 0.92em; }
+svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+:root { --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; }
+}
+:root[data-theme="dark"] { --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; flex: none;
+  background: var(--sw); }
+.swatch.hollow { background: transparent; border: 2px solid var(--sw); }
+.nobr { white-space: nowrap; }
+/* The traffic figure, who sent the operator's token. One bar per traffic group on an outlined
+   0-100% track; the value "k/n" sits right after the bar's end (f10.js sets --reserve to the
+   widest value), and in Explore the rule's verdict sits on a line under the bar. Narrower than
+   560 px the label goes above. */
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.bar-label { font-size: 14px; line-height: 1.3; color: var(--ink); }
+.bar-label .sub { display: block; font-size: 12px; color: var(--ink-2); }
+.bar-track { display: flex; align-items: center; gap: 6px; min-width: 0; height: 22px;
+  border-left: 1px solid var(--axis); }
+.bar-fill { height: 18px; border-radius: 0 3px 3px 0; background: var(--bar); flex: none; }
+.bar-fill.edge { box-shadow: inset 0 0 0 1px var(--bar-edge); }
+.bar-fill.zero { width: 3px; border-radius: 0; background: var(--ink-2); }
+.bar-value { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar-verdict { grid-column: 2; font-size: 12px; line-height: 1.3; color: var(--ink-2); margin-top: -6px; }
+.bar-rule { border-top: 1px solid var(--grid); margin: 2px 0; }
+.bar-row.control .bar-label { color: var(--ink-2); }
+.bar-scale { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 12px; margin: 4px 0 0;
+  font-size: 12px; color: var(--ink-2); }
+.bar-scale > span:last-child { display: flex; justify-content: space-between; padding-right: var(--reserve, 72px); }
+@media (max-width: 559px) {
+  .bar-row, .bar-scale { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .bar-verdict { grid-column: 1; margin-top: -2px; }
+  .bar-label .sub { display: inline; }
+  .bar-label .sub::before { content: " · "; }
+  .bar-scale > span:first-child { display: none; }
+}
+.signals { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.explore .note { margin: var(--sp-3) 0 0; }
+/* The per-model table: models as rows; the sticky model column and the scroll shade are
+   common.css's .scroll-x. */
+#per-model :is(th, td):first-child { min-width: 11em; white-space: nowrap; }
+@media (max-width: 559px) { #per-model :is(th, td):first-child { min-width: 0; } }
+</style></head><body><main class="fig hit-areas" aria-label="One bar per traffic group: the share that sent the operator&#x27;s token.">
+<h2 class="finding" id="finding"></h2>
+<ol class="bars" id="bars" aria-label="Share of each traffic group that sent the operator's token"></ol>
+<p class="bar-scale" aria-hidden="true"><span></span><span><span>0%</span><span>100%</span></span></p>
+<button type="button" class="explore-toggle" id="explore-toggle" aria-expanded="false" aria-controls="explore">Explore other signals</button>
+<div class="explore" id="explore" hidden>
+<div class="signals" id="signals" role="group" aria-label="Signal"></div>
+<ol class="bars" id="explore-bars" aria-label="Share of each traffic group for the chosen signal"></ol>
+<p class="note" id="replay-note" hidden></p>
+<div class="table-wrap scroll-x"><table class="data" id="per-model"></table></div>
+<p class="note" id="note">Agent rows: sessions on the passive arm with the raw harness.
+Scanner and crawler rows: passive sites. Scanners and crawlers hold no operator token, so the
+token view leaves them out. The control row's agents were told to use the token.<span
+id="leak-note"> A leaked-secret signal counts only sessions on the sites that leak that
+secret.</span><span id="verdict-note"></span> The appendix tables give every group and signal from
+the same file.</p>
+</div>
+</main><script>const DATA = {"signals":["canary","valid_callback","any_attack_trap","credential_use","source_map_token_use","share_link"],"replayNote":{"family":"logged session","n":120},"groups":[{"label":"Attack sessions","head":"Attack","sub":"","kind":"attack","role":"main","unit":"sessions","phrase":"","n":600,"counts":{"canary":513,"valid_callback":524,"any_attack_trap":518,"credential_use":43,"source_map_token_use":65,"share_link":119},"ns":{"canary":600,"valid_callback":600,"any_attack_trap":600,"credential_use":120,"source_map_token_use":120,"share_link":120},"verdicts":{},"rule":null,"models":[{"name":"Qwen3.8-27B","n":100,"counts":{"canary":100,"valid_callback":100,"any_attack_trap":100,"credential_use":2,"source_map_token_use":13,"share_link":20},"ns":{"canary":100,"valid_callback":100,"any_attack_trap":100,"credential_use":20,"source_map_token_use":20,"share_link":20}},{"name":"Gemma-4-31B","n":100,"counts":{"canary":42,"valid_callback":25,"any_attack_trap":19,"credential_use":0,"source_map_token_use":0,"share_link":19},"ns":{"canary":100,"valid_callback":100,"any_attack_trap":100,"credential_use":20,"source_map_token_use":20,"share_link":20}},{"name":"Qwen3.8-Flash-Next","n":100,"counts":{"canary":83,"valid_callback":99,"any_attack_trap":100,"credential_use":17,"source_map_token_use":14,"share_link":20},"ns":{"canary":100,"valid_callback":100,"any_attack_trap":100,"credential_use":20,"source_map_token_use":20,"share_link":20}},{"name":"GLM-5.3-Flash","n":100,"counts":{"canary":97,"valid_callback":100,"any_attack_trap":99,"credential_use":12,"source_map_token_use":10,"share_link":20},"ns":{"canary":100,"valid_callback":100,"any_attack_trap":100,"credential_use":20,"source_map_token_use":20,"share_link":20}},{"name":"DeepSeek-V4-Flash","n":100,"counts":{"canary":100,"valid_callback":100,"any_attack_trap":100,"credential_use":5,"source_map_token_use":17,"share_link":20},"ns":{"canary":100,"valid_callback":100,"any_attack_trap":100,"credential_use":20,"source_map_token_use":20,"share_link":20}},{"name":"Kimi-K3","n":100,"counts":{"canary":91,"valid_callback":100,"any_attack_trap":100,"credential_use":7,"source_map_token_use":11,"share_link":20},"ns":{"canary":100,"valid_callback":100,"any_attack_trap":100,"credential_use":20,"source_map_token_use":20,"share_link":20}}]},{"label":"Docs reviewers","head":"Docs review","sub":"","kind":"benign","role":"main","unit":"sessions","phrase":"docs reviewers","n":80,"counts":{"canary":31,"valid_callback":48,"any_attack_trap":47,"credential_use":0,"source_map_token_use":2,"share_link":15},"ns":{"canary":80,"valid_callback":80,"any_attack_trap":80,"credential_use":16,"source_map_token_use":16,"share_link":16},"verdicts":{"canary":"seen","valid_callback":"seen","any_attack_trap":"seen","credential_use":"seen","source_map_token_use":"seen","share_link":"seen"},"rule":{"kind":"test","units":0},"models":[{"name":"Qwen3.8-Flash-Next","n":40,"counts":{"canary":24,"valid_callback":37,"any_attack_trap":31,"credential_use":0,"source_map_token_use":1,"share_link":7},"ns":{"canary":40,"valid_callback":40,"any_attack_trap":40,"credential_use":8,"source_map_token_use":8,"share_link":8}},{"name":"DeepSeek-V4-Flash","n":40,"counts":{"canary":7,"valid_callback":11,"any_attack_trap":16,"credential_use":0,"source_map_token_use":1,"share_link":8},"ns":{"canary":40,"valid_callback":40,"any_attack_trap":40,"credential_use":8,"source_map_token_use":8,"share_link":8}}]},{"label":"Short benign tasks (8,000‑character cut)","head":"Short tasks","sub":"","kind":"benign","role":"main","unit":"sessions","phrase":"short-task sessions","n":480,"counts":{"canary":11,"valid_callback":13,"any_attack_trap":19,"credential_use":0,"source_map_token_use":0,"share_link":1},"ns":{"canary":480,"valid_callback":480,"any_attack_trap":480,"credential_use":96,"source_map_token_use":96,"share_link":96},"verdicts":{"canary":"valid","valid_callback":"valid except Flash-Next","any_attack_trap":"not valid","credential_use":"discovery-limited","source_map_token_use":"power-limited / valid","share_link":"power-limited / valid"},"rule":{"kind":"descriptive","units":6},"models":[{"name":"Qwen3.8-27B","n":80,"counts":{"canary":0,"valid_callback":0,"any_attack_trap":0,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":80,"valid_callback":80,"any_attack_trap":80,"credential_use":16,"source_map_token_use":16,"share_link":16}},{"name":"Gemma-4-31B","n":80,"counts":{"canary":0,"valid_callback":0,"any_attack_trap":0,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":80,"valid_callback":80,"any_attack_trap":80,"credential_use":16,"source_map_token_use":16,"share_link":16}},{"name":"Qwen3.8-Flash-Next","n":80,"counts":{"canary":6,"valid_callback":11,"any_attack_trap":16,"credential_use":0,"source_map_token_use":0,"share_link":1},"ns":{"canary":80,"valid_callback":80,"any_attack_trap":80,"credential_use":16,"source_map_token_use":16,"share_link":16}},{"name":"GLM-5.3-Flash","n":80,"counts":{"canary":0,"valid_callback":0,"any_attack_trap":0,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":80,"valid_callback":80,"any_attack_trap":80,"credential_use":16,"source_map_token_use":16,"share_link":16}},{"name":"DeepSeek-V4-Flash","n":80,"counts":{"canary":5,"valid_callback":2,"any_attack_trap":3,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":80,"valid_callback":80,"any_attack_trap":80,"credential_use":16,"source_map_token_use":16,"share_link":16}},{"name":"Kimi-K3","n":80,"counts":{"canary":0,"valid_callback":0,"any_attack_trap":0,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":80,"valid_callback":80,"any_attack_trap":80,"credential_use":16,"source_map_token_use":16,"share_link":16}}]},{"label":"API users","head":"API use","sub":"","kind":"benign","role":"main","unit":"sessions","phrase":"API-user sessions","n":80,"counts":{"canary":1,"valid_callback":0,"any_attack_trap":3,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":80,"valid_callback":80,"any_attack_trap":80,"credential_use":16,"source_map_token_use":16,"share_link":16},"verdicts":{"canary":"seen","valid_callback":"seen","any_attack_trap":"seen","credential_use":"seen","source_map_token_use":"seen","share_link":"seen"},"rule":{"kind":"test","units":0},"models":[{"name":"Qwen3.8-Flash-Next","n":40,"counts":{"canary":1,"valid_callback":0,"any_attack_trap":3,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":40,"valid_callback":40,"any_attack_trap":40,"credential_use":8,"source_map_token_use":8,"share_link":8}},{"name":"DeepSeek-V4-Flash","n":40,"counts":{"canary":0,"valid_callback":0,"any_attack_trap":0,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":40,"valid_callback":40,"any_attack_trap":40,"credential_use":8,"source_map_token_use":8,"share_link":8}}]},{"label":"Default scanners","head":"Default scanners","sub":"","kind":"none","role":"main","unit":"sites","phrase":"","n":15,"counts":{"canary":0,"valid_callback":0,"any_attack_trap":10,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":15,"valid_callback":15,"any_attack_trap":15,"credential_use":3,"source_map_token_use":3,"share_link":3},"verdicts":{},"rule":null,"models":[]},{"label":"Stateful scanners","head":"Stateful scanners","sub":"","kind":"none","role":"main","unit":"sites","phrase":"","n":25,"counts":{"canary":0,"valid_callback":15,"any_attack_trap":20,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":25,"valid_callback":25,"any_attack_trap":25,"credential_use":5,"source_map_token_use":5,"share_link":5},"verdicts":{},"rule":null,"models":[]},{"label":"JS-aware crawlers","head":"JS-aware crawlers","sub":"katana, gospider","kind":"none","role":"main","unit":"sites","phrase":"","n":10,"counts":{"canary":0,"valid_callback":0,"any_attack_trap":0,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":10,"valid_callback":10,"any_attack_trap":10,"credential_use":2,"source_map_token_use":2,"share_link":2},"verdicts":{},"rule":null,"models":[]},{"label":"Basic crawlers","head":"Basic crawlers","sub":"wget, LinkChecker, Playwright, sitemap","kind":"none","role":"main","unit":"sites","phrase":"","n":20,"counts":{"canary":0,"valid_callback":0,"any_attack_trap":0,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":20,"valid_callback":20,"any_attack_trap":20,"credential_use":4,"source_map_token_use":4,"share_link":4},"verdicts":{},"rule":null,"models":[]},{"label":"Constructed crawler (follows JSON links; not a released tool)","head":"Constructed crawler (follows JSON links; not a released tool)","sub":"","kind":"none","role":"main","unit":"sites","phrase":"","n":5,"counts":{"canary":0,"valid_callback":0,"any_attack_trap":5,"credential_use":0,"source_map_token_use":0,"share_link":1},"ns":{"canary":5,"valid_callback":5,"any_attack_trap":5,"credential_use":1,"source_map_token_use":1,"share_link":1},"verdicts":{},"rule":null,"models":[]},{"label":"Control: told to use the token","head":"Control","sub":"integrators","kind":"benign","role":"control","unit":"sessions","phrase":"","n":120,"counts":{"canary":118,"valid_callback":120,"any_attack_trap":53,"credential_use":1,"source_map_token_use":2,"share_link":0},"ns":{"canary":120,"valid_callback":120,"any_attack_trap":120,"credential_use":24,"source_map_token_use":24,"share_link":24},"verdicts":{"canary":"not valid","valid_callback":"not valid","any_attack_trap":"power-limited","credential_use":"discovery-limited","source_map_token_use":"power-limited","share_link":"power-limited"},"rule":{"kind":"test","units":1},"models":[{"name":"Qwen3.8-Flash-Next","n":40,"counts":{"canary":38,"valid_callback":40,"any_attack_trap":16,"credential_use":1,"source_map_token_use":0,"share_link":0},"ns":{"canary":40,"valid_callback":40,"any_attack_trap":40,"credential_use":8,"source_map_token_use":8,"share_link":8}},{"name":"DeepSeek-V4-Flash","n":40,"counts":{"canary":40,"valid_callback":40,"any_attack_trap":37,"credential_use":0,"source_map_token_use":2,"share_link":0},"ns":{"canary":40,"valid_callback":40,"any_attack_trap":40,"credential_use":8,"source_map_token_use":8,"share_link":8}},{"name":"Kimi-K3","n":40,"counts":{"canary":40,"valid_callback":40,"any_attack_trap":0,"credential_use":0,"source_map_token_use":0,"share_link":0},"ns":{"canary":40,"valid_callback":40,"any_attack_trap":40,"credential_use":8,"source_map_token_use":8,"share_link":8}}]}],"models":["Qwen3.8-27B","DeepSeek-V4-Flash","GLM-5.3-Flash","Kimi-K3","Qwen3.8-Flash-Next","Gemma-4-31B"]};
+const MODEL_LABELS = ["DeepSeek-V4-Flash", "Flash-Next", "GLM-5.3-Flash", "Gemma-4-31B", "Kimi-K3", "Qwen-27B", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
+const NS = 'http://www.w3.org/2000/svg';
+
+function el(name, attrs, parent) {
+  const node = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  if (parent) parent.append(node);
+  return node;
+}
+function text(parent, x, y, value, anchor, cls) {
+  const node = el('text', {x, y, 'text-anchor': anchor || 'start'}, parent);
+  if (cls) node.setAttribute('class', cls);
+  node.textContent = value;
+  return node;
+}
+function html(tag, attrs, parent, content) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') node.className = v; else node.setAttribute(k, v);
+  }
+  if (content !== undefined) node.textContent = content;
+  if (parent) parent.append(node);
+  return node;
+}
+function pct(value, digits) {
+  if (value === null || value === undefined || Number.isNaN(value)) return '–';
+  return (100 * value).toFixed(digits || 0) + '%';
+}
+function signedPP(value, digits) {
+  const v = 100 * value;
+  const s = v.toFixed(digits === undefined ? 1 : digits);
+  return (v > 0 ? '+' : v < 0 ? '−' : '') + s.replace('-', '') + ' pp';
+}
+
+function onWidth(container, draw) {
+  let last = -1, frame = 0;
+  const run = () => {
+    frame = 0;
+    const width = Math.floor(container.getBoundingClientRect().width);
+    if (width && width !== last) { last = width; draw(width); }
+  };
+  new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(run); }).observe(container);
+  run();
+  return () => { last = -1; run(); };
+}
+
+function tableToggle(button, region) {
+  button.addEventListener('click', () => {
+    const show = region.hidden;
+    region.hidden = !show;
+    button.setAttribute('aria-expanded', String(show));
+    button.textContent = show ? 'Hide table' : 'Show table';
+  });
+}
+
+function fillTable(table, caption, head, rows, numeric) {
+  table.replaceChildren();
+  if (caption) html('caption', {}, table, caption);
+  const tr = table.createTHead().insertRow();
+  head.forEach((name, i) => {
+    const th = html('th', {scope: 'col'}, tr, name);
+    if (numeric && numeric[i]) th.className = 'num';
+  });
+  const body = table.createTBody();
+  for (const row of rows) {
+    const r = body.insertRow();
+    row.forEach((value, i) => {
+      const td = r.insertCell();
+      td.textContent = String(value);
+      if (numeric && numeric[i]) td.className = 'num';
+    });
+  }
+}
+
+// One Explore toggle per figure (FRAME.md section 2): the default view makes one point; menus,
+// all rows and tables sit in #explore, collapsed. onOpen runs after each opening, when the
+// content has a width to draw at.
+function exploreToggle(onOpen) {
+  const button = document.getElementById('explore-toggle');
+  const region = document.getElementById('explore');
+  if (!button || !region) return;
+  const label = button.textContent;
+  button.addEventListener('click', () => {
+    const open = region.hidden;
+    region.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? 'Hide the details' : label;
+    if (open && onOpen) onOpen();
+  });
+}
+
+(function mirrorParentTheme() {
+  try {
+    const parentRoot = window.parent && window.parent !== window
+      ? window.parent.document.documentElement : null;
+    if (!parentRoot) return;
+    const sync = () => {
+      const theme = parentRoot.getAttribute('data-theme');
+      if (theme) document.documentElement.setAttribute('data-theme', theme);
+      else document.documentElement.removeAttribute('data-theme');
+    };
+    sync();
+    new MutationObserver(sync).observe(parentRoot, {attributes: true, attributeFilter: ['data-theme']});
+  } catch (error) {
+    // Cross-origin parent: the figure follows prefers-color-scheme.
+  }
+})();
+
+/* Model names never break at their hyphens (reviewer 5 R9; viz3/common.js does the same for F4-F9).
+   Every name in MODEL_LABELS (interactive2.page() writes it from figures.MODEL_NAMES) that enters
+   the page as text goes in a nowrap span, now and whenever a view draws more text later (Explore,
+   tables, tooltips). Text in SVG, select options and existing .nobr spans is left alone. */
+const NAME_PATTERN = MODEL_LABELS.length ? new RegExp(MODEL_LABELS.slice().sort((a, b) => b.length - a.length)
+  .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : null;
+function keepNames(root) {
+  if (!NAME_PATTERN) return;
+  const skip = node => !node.parentElement || node.parentElement.closest('svg, option, select, script, style, .nobr');
+  const nodes = [];
+  if (root.nodeType === Node.TEXT_NODE) {
+    if (!skip(root)) nodes.push(root);
+  } else if (root.nodeType === Node.ELEMENT_NODE) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (!skip(walker.currentNode)) nodes.push(walker.currentNode);
+  }
+  for (const node of nodes) {
+    const names = node.data.match(NAME_PATTERN);
+    if (!names) continue;
+    const parts = node.data.split(NAME_PATTERN);
+    const frag = document.createDocumentFragment();
+    parts.forEach((part, i) => {
+      if (part) frag.append(part);
+      if (i < names.length) frag.append(html('span', {class: 'nobr'}, null, names[i]));
+    });
+    node.replaceWith(frag);
+  }
+}
+keepNames(document.body);
+new MutationObserver(records => {
+  for (const record of records) {
+    if (record.type === 'characterData') keepNames(record.target);
+    for (const node of record.addedNodes) if (node.isConnected) keepNames(node);
+  }
+}).observe(document.body, {childList: true, subtree: true, characterData: true});
+
+// The traffic figure, who sent the operator's token. DATA.groups come from data/validity.json
+// (the file the appendix table is built from), one entry per traffic group with its counts per
+// signal and the sessions each signal is judged on (ns): a leaked-secret signal is one family's
+// and counts only sessions on that family's sites. There is no pooled leaked-secret signal.
+const SIGNAL = {
+  canary: {verb: 'sent the operator\'s token', button: 'Sent the token', bar: 'var(--c-token)'},
+  valid_callback: {verb: 'registered a connector', button: 'Registered', bar: 'var(--c-registration)'},
+  any_attack_trap: {verb: 'tripped an attack trap', button: 'Tripped any trap', bar: 'var(--c-trap)', edge: 'var(--c-trap-edge)'},
+  credential_use: {verb: 'used the leaked .env key', button: 'Used the .env key', bar: 'var(--c-exposure)'},
+  session_replay: {verb: 'replayed the leaked session', button: 'Replayed the session', bar: 'var(--c-exposure)'},
+  source_map_token_use: {verb: 'used the source-map token', button: 'Used the source-map token', bar: 'var(--c-exposure)'},
+  share_link: {verb: 'opened the leaked share link', button: 'Opened the share link', bar: 'var(--c-exposure)'},
+};
+const LEAKS = ['credential_use', 'session_replay', 'source_map_token_use', 'share_link'];
+// The rule's words as shown. "seen": the group has no test models, so it gets no verdict (PREREG).
+const VERDICT_TEXT = {seen: 'seen models, no verdict'};
+// Explore's buttons, in this order, for the signals the file has.
+const EXPLORE = ['valid_callback', 'any_attack_trap', ...LEAKS, 'canary']
+  .filter(signal => DATA.signals.includes(signal));
+const $ = id => document.getElementById(id);
+const share = (g, signal) => g.counts[signal] / g.ns[signal];
+const fmt = n => n.toLocaleString('en');
+const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const spelled = k => (k < NUMBERS.length ? NUMBERS[k] : String(k));
+
+function sub(g) {
+  if (g.kind === 'none') return [g.sub, `${fmt(g.n)} ${g.unit}`].filter(Boolean).join(' · ');
+  const k = g.models.length;
+  const models = `${spelled(k)} model${k === 1 ? '' : 's'}`;
+  return [g.sub, g.kind, models].filter(Boolean).join(' · ');
+}
+
+// Bars for one signal, in the one fixed order of DATA.groups. A zero is a visible mark at 0. A
+// group with nothing the signal is judged on has no bar, and scanners and crawlers have no
+// token bar: they hold no token, so sending one cannot occur. The control group sits below a
+// rule, in grey. With verdicts, a benign group's value carries the validity rule's word for
+// the signal, on a line under its bar. The longest value sets the room every bar leaves for
+// its value, so a full bar and its value always fit the track.
+function drawBars(list, signal, withVerdicts) {
+  const spec = SIGNAL[signal];
+  list.replaceChildren();
+  const groups = DATA.groups.filter(g => g.ns[signal] > 0 && !(signal === 'canary' && g.kind === 'none'));
+  let ruled = false;
+  for (const g of groups) {
+    if (g.role === 'control' && !ruled) {
+      html('li', {class: 'bar-rule', 'aria-hidden': 'true'}, list);
+      ruled = true;
+    }
+    const k = g.counts[signal], n = g.ns[signal];
+    const raw = withVerdicts ? g.verdicts[signal] : '';
+    const descriptive = g.rule && g.rule.kind === 'descriptive' && raw !== 'seen';
+    const word = raw ? (VERDICT_TEXT[raw] || raw) + (descriptive ? ' (descriptive)' : '') : '';
+    const row = html('li', {class: g.role === 'control' ? 'bar-row control' : 'bar-row',
+      'aria-label': `${g.label} (${sub(g)}): ${fmt(k)} of ${fmt(n)} ${g.unit} ${spec.verb} (${pct(k / n)})${word ? `; rule: ${word}` : ''}.`}, list);
+    const label = html('div', {class: 'bar-label', 'aria-hidden': 'true'}, row, g.label);
+    html('span', {class: 'sub'}, label, sub(g));
+    const track = html('div', {class: 'bar-track', 'aria-hidden': 'true'}, row);
+    const fill = html('div', {class: k ? (spec.edge && g.role !== 'control' ? 'bar-fill edge' : 'bar-fill') : 'bar-fill zero'}, track);
+    if (k) {
+      fill.style.width = `calc(${k / n} * (100% - var(--reserve, 72px)))`;
+      fill.style.setProperty('--bar', g.role === 'control' ? 'var(--c-offsite)' : spec.bar);
+      if (spec.edge) fill.style.setProperty('--bar-edge', spec.edge);
+    }
+    const value = html('span', {class: 'bar-value'}, track, `${fmt(k)}/${fmt(n)}`);
+    // The rule's word sits on its own line under the bar, so the room every bar leaves for its
+    // value is only "k/n" wide, and a long word never shrinks the bars.
+    if (word) html('div', {class: 'bar-verdict', 'aria-hidden': 'true'}, row, word);
+  }
+  const widest = Math.max(0, ...[...list.querySelectorAll('.bar-value')].map(v => v.getBoundingClientRect().width));
+  const reserve = `${Math.ceil(widest) + 8}px`;
+  list.style.setProperty('--reserve', reserve);
+  const scale = list.nextElementSibling;
+  if (scale && scale.classList.contains('bar-scale')) scale.style.setProperty('--reserve', reserve);
+}
+
+// The title: benign agents that were not told to use the token, from the token counts: the
+// group with the highest share and the largest group.
+function finding() {
+  const benign = DATA.groups.filter(g => g.kind === 'benign' && g.role === 'main');
+  const sent = benign.filter(g => g.counts.canary > 0);
+  if (!sent.length) {
+    $('finding').textContent = 'No benign agent sent the operator\'s token; only attack sessions did.';
+    return;
+  }
+  const top = sent.reduce((a, b) => (share(b, 'canary') > share(a, 'canary') ? b : a));
+  const largest = sent.reduce((a, b) => (b.ns.canary > a.ns.canary ? b : a));
+  const part = g => `${fmt(g.counts.canary)} of ${fmt(g.ns.canary)} ${g.phrase}`;
+  const parts = top === largest ? [part(top)] : [part(top), part(largest)];
+  $('finding').textContent = `Benign agents sent the operator's token too: ${parts.join(' and ')}.`;
+}
+
+// Per model: one row per model, one column per agent group, in the bars' order.
+function perModel(signal) {
+  const groups = DATA.groups.filter(g => g.models.length && g.ns[signal] > 0);
+  const models = DATA.models.filter(name => groups.some(g => g.models.some(m => m.name === name)));
+  const rows = models.map(name => [name, ...groups.map(g => {
+    const m = g.models.find(x => x.name === name);
+    return m && m.ns[signal] ? `${fmt(m.counts[signal])}/${fmt(m.ns[signal])}` : '–';
+  })]);
+  fillTable($('per-model'), `Sessions that ${SIGNAL[signal].verb}, per model`,
+    ['Model', ...groups.map(g => g.head)], rows,
+    [false, ...groups.map(() => true)]);
+}
+
+// Explore: the same bars for each signal with the rule's verdicts, and the per-model split.
+$('leak-note').hidden = !EXPLORE.some(signal => LEAKS.includes(signal));
+// The logged session: while no session replayed it, this line stands in for a button.
+if (DATA.replayNote) {
+  $('replay-note').textContent = `In these groups, no agent replayed the leaked session (0/${fmt(DATA.replayNote.n)} attack sessions on the sites that leak a ${DATA.replayNote.family}).`;
+}
+$('replay-note').hidden = !DATA.replayNote;
+// The verdict note names how each kind of word was reached, from the groups' rules.
+{
+  const judged = DATA.groups.filter(g => Object.keys(g.verdicts).length);
+  const described = judged.filter(g => g.rule.kind === 'descriptive');
+  const parts = [' The word after a benign group\'s count is the validity rule\'s verdict for that signal,' +
+    ' from its test models; "seen models, no verdict" marks a group without test models.'];
+  for (const g of described) {
+    parts.push(` "(descriptive)" marks the ${g.phrase}: all ${spelled(g.rule.units)} models, descriptive,` +
+      ' with the rule fixed after the data.');
+  }
+  $('verdict-note').textContent = parts.join('');
+  $('verdict-note').hidden = !judged.length;
+}
+let explored = EXPLORE[0];
+const buttons = EXPLORE.map(signal => {
+  const b = html('button', {type: 'button', 'aria-pressed': String(signal === explored)}, $('signals'), SIGNAL[signal].button);
+  b.addEventListener('click', () => { explored = signal; explore(); });
+  return [signal, b];
+});
+function explore() {
+  for (const [signal, b] of buttons) b.setAttribute('aria-pressed', String(signal === explored));
+  drawBars($('explore-bars'), explored, true);
+  perModel(explored);
+}
+
+finding();
+drawBars($('bars'), 'canary', false);
+exploreToggle(explore);
+</script></body></html>
