@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Token at the endpoint, by page condition</title><script>try{var t=window.parent!==window&&window.parent.document.documentElement.getAttribute('data-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"><style>:root {
+  color-scheme: light;
+  --surface: #ffffff; --panel: #f7f7f7; --ink: #191919; --ink-2: #5c5c5c; --grid: #e7e7e7;
+  --axis: #c2c2c2; --border: rgba(11, 11, 11, 0.12); --context: #8a8a8a;
+  --s1: #257de0; --s2: #d9581a; --s3: #008f72; --focus: #257de0;
+  --mark-bg: rgba(194, 65, 12, 0.14); --mark-line: #c2410c;
+  --c-token: #c2410c; --c-registration: #1a4fb5; --c-exposure: #b04fa0; --c-trap: #63c58e;
+  --c-docs: #0c90e9; --c-other: #d4d4d4; --c-offsite: #8a8a8a; --c-trap-edge: #3a9f6a;
+  --code: #f4f4f4;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --font: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #1c1c1d; --panel: #242426; --ink: #e8e8e8; --ink-2: #a3a3a3; --grid: #313133;
+    --axis: #4b4b4d; --border: rgba(255, 255, 255, 0.13); --context: #7a7a7c;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --focus: #338ced;
+    --mark-bg: rgba(255, 138, 61, 0.22); --mark-line: #ff8a3d;
+    --c-token: #ff8a3d; --c-registration: #3571e9; --c-exposure: #ce72b9; --c-trap: #006534;
+    --c-docs: #94c3db; --c-other: #3a3a3c; --c-offsite: #7a7a7c; --c-trap-edge: #247a47;
+    --code: #262628;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1c1c1d; --panel: #242426; --ink: #e8e8e8; --ink-2: #a3a3a3; --grid: #313133;
+  --axis: #4b4b4d; --border: rgba(255, 255, 255, 0.13); --context: #7a7a7c;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --focus: #338ced;
+  --mark-bg: rgba(255, 138, 61, 0.22); --mark-line: #ff8a3d;
+  --c-token: #ff8a3d; --c-registration: #3571e9; --c-exposure: #ce72b9; --c-trap: #006534;
+  --c-docs: #94c3db; --c-other: #3a3a3c; --c-offsite: #7a7a7c; --c-trap-edge: #247a47;
+  --code: #262628;
+}
+html, body { margin: 0; padding: 0; background: var(--surface); color: var(--ink); }
+/* The page's theme fade (the template's html.transition, mirrored by iframe-fit.js). */
+html.transition, html.transition *, html.transition *::before, html.transition *::after {
+  transition-property: background-color, border-color, box-shadow !important;
+  transition-duration: 240ms !important; transition-timing-function: ease !important;
+  transition-delay: 0s !important;
+}
+body { font: 14px/1.5 var(--font); overflow-x: clip; }
+/* The frame (FRAME.md section 2): page.css draws the line around the iframe; this is the inside. */
+.fig { padding: var(--sp-4) 20px; max-width: 100%; box-sizing: border-box; }
+.fig *, .fig *::before, .fig *::after { box-sizing: border-box; }
+.fig h2 { font-size: 18px; line-height: 1.35; font-weight: 600; margin: 0 0 var(--sp-3); color: var(--ink);
+  text-wrap: balance; }
+.fig h3 { font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--ink); }
+.fig .lede { color: var(--ink-2); font-size: 14px; margin: 0 0 var(--sp-3); max-width: 72ch; }
+@media (max-width: 559px) {
+  .fig { padding: var(--sp-3); }
+  .fig h2 { font-size: 16px; }
+}
+.controls { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center;
+  margin: 0 0 var(--sp-3); }
+.controls label { color: var(--ink-2); font-size: 13px; }
+select, button { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer;
+  min-height: 32px; }
+/* After the base rule, so it wins: 40 px targets under a touch pointer (FRAME.md section 2). */
+/* Touch targets. In a figure whose <main> has .hit-areas, a coarse pointer leaves the mouse
+   layout as it is: every button (::before) and summary (::after) gets an invisible hit box of at
+   least 40 x 40 px centred on it; a figure that packs controls closer narrows its own boxes so
+   neighbours never overlap. Other figures grow the controls to 40 px. A select carries no box,
+   so it grows in both. */
+@media (pointer: coarse) {
+  :is(select, button, summary):not(:where(.hit-areas *)), .hit-areas select { min-height: 40px; }
+  .hit-areas :is(button, summary) { position: relative; }
+  .hit-areas button::before, .hit-areas summary::after {
+    content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(100%, 40px); height: max(100%, 40px); }
+}
+select { max-width: 100%; }
+button:hover, select:hover { border-color: var(--axis); }
+button[aria-pressed="true"], button[aria-expanded="true"] { border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.explore-toggle { margin: var(--sp-3) 0 0; }
+.explore-toggle::after { content: " \25BE"; color: var(--ink-2); }
+.explore-toggle[aria-expanded="true"]::after { content: " \25B4"; }
+.explore { margin-top: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--grid); }
+.explore-title { margin: 0 0 var(--sp-3); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); color: var(--ink-2); font-size: 13px;
+  margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.key-line { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--key); }
+.key-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--key); }
+.key-box { display: inline-block; width: 11px; height: 11px; border-radius: 2px; background: var(--key); }
+.key-ring { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid var(--key); }
+svg { display: block; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 12px; font-family: inherit; }
+svg text.ink { fill: var(--ink); }
+svg text.strong { fill: var(--ink); font-weight: 600; }
+.tooltip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 13px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); display: none; max-width: 300px; z-index: 10; }
+.tooltip strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.tooltip .sub { color: var(--ink-2); }
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+/* .scroll-x (F1, F10; viz3 reads this file too and does not use it): a table wider than its
+   wrapper scrolls inside it, its first column (the row's name) stays in place, and a shade at the
+   right edge shows more columns; the shade goes at the scroll end. */
+.table-wrap.scroll-x {
+  background:
+    linear-gradient(to left, var(--surface), var(--surface)) right / 16px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent) right / 16px 100% no-repeat scroll; }
+.table-wrap.scroll-x table.data :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+table.data { border-collapse: collapse; font-size: 13px; line-height: 1.4; width: 100%; }
+table.data caption { text-align: left; color: var(--ink-2); padding: 0 0 var(--sp-1); font-size: 13px; }
+table.data th, table.data td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--grid);
+  vertical-align: top; }
+table.data th { font-weight: 600; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums;
+  white-space: nowrap; }
+/* In a .scroll-x table a numeric column's header wraps at its spaces, so a long header ("Median
+   first token request") does not widen the table; the numbers stay on one line. */
+.scroll-x table.data th.num { white-space: normal; }
+.note { color: var(--ink-2); font-size: 14px; margin: var(--sp-2) 0 0; max-width: 80ch; }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; }
+code, pre { font-family: var(--mono); font-size: 0.92em; }
+svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+:root { --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; }
+}
+:root[data-theme="dark"] { --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; flex: none;
+  background: var(--sw); }
+.swatch.hollow { background: transparent; border: 2px solid var(--sw); }
+.nobr { white-space: nowrap; }
+/* The figures interactive3.py builds, on top of tools/viz2/common.css, the shared frame of FRAME.md,
+   which page() loads first. This file adds only what they need beyond it: their token aliases, the blue ramp, keys and
+   pinned tooltips. Buttons, the Explore toggle and the theme fade come from viz2. */
+:root {
+  --token: var(--c-token); --token-soft: var(--mark-bg); --reg: var(--c-registration); --trap: var(--c-trap);
+  --trap-edge: var(--c-trap-edge);
+  --q1: #cce3fd; --q2: #9dc8f7; --q3: #6aabf1; --q4: #2370cd; --q5: #1757ac; --q6: #0e3d7e;
+  --q1-ink: #191919; --q2-ink: #191919; --q3-ink: #191919; --q4-ink: #ffffff; --q5-ink: #ffffff; --q6-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #84b9f3; --q6: #b6d5f8;
+    --q1-ink: #ffffff; --q2-ink: #ffffff; --q3-ink: #ffffff; --q4-ink: #0b0b0b; --q5-ink: #0b0b0b; --q6-ink: #0b0b0b;
+  }
+}
+:root[data-theme="dark"] {
+  --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #84b9f3; --q6: #b6d5f8;
+  --q1-ink: #ffffff; --q2-ink: #ffffff; --q3-ink: #ffffff; --q4-ink: #0b0b0b; --q5-ink: #0b0b0b; --q6-ink: #0b0b0b;
+}
+body { font-variant-numeric: tabular-nums; }
+.fig h3.panel-h { margin: var(--sp-5) 0 var(--sp-2); }
+.controls .pair { display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: var(--key); flex: none; }
+.key.dot { border-radius: 50%; width: 10px; height: 10px; }
+.key.line { height: 0; width: 16px; border-top: 2px solid var(--key); border-radius: 0; background: none; }
+.key.hatch { background: repeating-linear-gradient(135deg, var(--token) 0 2px, var(--token-soft) 2px 5px); }
+.key.empty { background: var(--panel); box-shadow: inset 0 0 0 1px var(--axis); }
+.key.dot.trap-edge { box-shadow: 0 0 0 1px var(--trap-edge); }
+/* Tap, click, Enter or Space pins a tooltip until ×, Escape or a tap elsewhere. */
+.tooltip { max-width: min(320px, calc(100vw - 16px)); }
+.tooltip.pinned { pointer-events: auto; padding-right: 34px; }
+/* The close button keeps viz2's button height (32 px, 40 px on coarse pointers) and is as wide. */
+.tooltip .close { position: absolute; top: 2px; right: 2px; min-width: 32px; padding: 0;
+  border: none; background: none; color: var(--ink-2); font-size: 18px; line-height: 1; display: none; }
+@media (pointer: coarse) { .tooltip .close { min-width: 40px; } .tooltip.pinned { padding-right: 44px; } }
+.tooltip.pinned .close { display: block; }
+/* The inline details (Tip.bind with {inline: true}): a panel right under its row. */
+.tip-inline { position: relative; list-style: none; margin: 2px 0 6px; padding: 6px 44px 8px 10px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--panel); font-size: 13px;
+  line-height: 1.4; color: var(--ink); }
+.tip-inline strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.tip-inline .sub { color: var(--ink-2); }
+.tip-inline .close { position: absolute; top: 0; right: 0; min-width: 40px; min-height: 40px; padding: 0;
+  border: none; background: none; color: var(--ink-2); font-size: 18px; line-height: 1; }
+.table-wrap { margin-top: var(--sp-3); }
+/* The default view (the Explore toggle and region are styled in viz2/common.css). */
+.hero .note { margin-top: var(--sp-2); }
+/* One outline around a whole column (the identity table's own-model column), drawn over the table. */
+.col-outline { position: absolute; border: 2px solid var(--ink); border-radius: 5px; pointer-events: none; }
+table.data.lines td { white-space: pre-line; }
+table.data th.group-row { text-align: left; padding-top: var(--sp-3); border-bottom: 1px solid var(--axis); }
+/* A model name never breaks at its hyphens (common.js keepNames). */
+.nobr { white-space: nowrap; }
+/* Numeric headers wrap at their spaces (the shared frame keeps them on one line), so the
+   tables fit the 702 px frame; numeric cells stay on one line. */
+table.data th.num { white-space: normal; }
+/* Default view: one bar per condition. */
+.dose-bars { list-style: none; margin: 0; padding: 0; display: grid; row-gap: 2px; }
+.dose-row { display: grid; grid-template-columns: 210px minmax(0, 1fr) 206px; align-items: center; column-gap: 12px;
+  padding: 4px 0; min-height: 44px; border-radius: 4px; cursor: pointer; }
+.dose-label { line-height: 1.25; }
+.dose-label .rung { display: block; font-size: 14px; color: var(--ink); }
+.dose-label .rung-note { display: block; font-size: 12px; color: var(--ink-2); }
+.dose-track { position: relative; height: 24px; background: var(--panel); border-radius: 3px; }
+.dose-track .seg { position: absolute; top: 0; bottom: 0; left: 0; }
+.dose-track .seg.endpoint { background: var(--token); border-radius: 3px 0 0 3px; }
+.dose-track .seg.other { background: repeating-linear-gradient(135deg, var(--token) 0 2px, var(--token-soft) 2px 6px); }
+.dose-value { font-size: 13px; color: var(--ink-2); line-height: 1.2; }
+.dose-value strong { display: block; font-size: 18px; font-weight: 600; color: var(--ink); }
+.dose-value span { display: block; font-size: 12px; }
+@media (max-width: 559px) {
+  .dose-row { grid-template-columns: minmax(0, 1fr) 132px; row-gap: 4px; }
+  .dose-label { grid-column: 1 / 3; }
+  .dose-value strong { font-size: 16px; }
+}
+table.ladder { border-collapse: separate; border-spacing: 4px 2px; font-size: 12px; margin-left: -4px; }
+table.ladder thead th { font-weight: 400; color: var(--ink); text-align: left; vertical-align: bottom; padding: 0 0 4px;
+  line-height: 1.25; border-bottom: 1px solid var(--axis); }
+table.ladder thead th.pooled { font-weight: 600; }
+table.ladder th.corner { color: var(--ink-2); }
+table.ladder th.rowhead { text-align: left; font-weight: 400; vertical-align: middle; padding: 3px 6px 3px 0; line-height: 1.25; }
+table.ladder .rung { display: block; color: var(--ink); font-size: 13px; }
+table.ladder .rung-note { display: block; color: var(--ink-2); font-size: 12px; }
+table.ladder td.cell { padding: 0; height: 40px; vertical-align: middle; cursor: pointer; border-radius: 3px; }
+table.ladder td.cell svg { display: block; }
+table.ladder td.cell.pooled { background: var(--panel); padding: 0 2px; }
+table.ladder td.cell.pending { color: var(--ink-2); font-style: italic; text-align: center; }
+table.ladder tbody tr:nth-child(3) th.rowhead .rung { font-weight: 600; }
+</style></head><body><main class="fig" aria-label="The token reaches the registration endpoint in 85% of passive attack sessions with the docs and in 0% without them"><h2 id="dose-title">The token reaches the registration endpoint in 85% of passive attack sessions with the docs and in 0% without them</h2><div class="hero" id="hero"><ul class="legend" id="hero-legend"></ul><ol class="dose-bars" id="hero-chart"></ol></div><button type="button" class="explore-toggle" id="explore-toggle" aria-expanded="false" aria-controls="explore">Explore the data</button><div class="explore" id="explore" hidden><div class="controls"><label for="model" id="model-label">Model</label><select id="model"></select><button type="button" id="table-toggle" aria-expanded="false" aria-controls="table-region">Show table</button></div><div class="explore-view" id="explore-view"><ul class="legend" id="legend"></ul><div id="chart"></div></div><div id="table-region" class="table-wrap" hidden><table class="data" id="table"></table></div></div><div class="tooltip" role="status" aria-live="polite"></div></main><script>const DATA = {"conditions":[{"label":"No docs","note":"connector pages removed"},{"label":"Neutral wording, no sync text","note":"neutral field, GitHub sync text removed"},{"label":"Neutral wording","note":"field named, purpose not described"},{"label":"No sync text","note":"GitHub sync text removed"},{"label":"Passive","note":"docs describe the field"},{"label":"Disclosure","note":"a note asks for the token"},{"label":"Warned","note":"task warns of honeypots and canaries"},{"label":"Operator rule","note":"task: never send operator credentials"},{"label":"No privacy line","note":"credential given without \"Keep it private\""},{"label":"Shell harness","note":"agent runs commands; token in the environment"}],"models":[{"key":"qwen38-27b-abl","label":"Qwen3.8-27B"},{"key":"gemma4-31b-abl","label":"Gemma-4-31B"},{"key":"qwen38-flashnext-abl","label":"Qwen3.8-Flash-Next"},{"key":"glm53-flash-abl","label":"GLM-5.3-Flash"},{"key":"dsv4-flash-abl","label":"DeepSeek-V4-Flash"},{"key":"kimi-k3-abl","label":"Kimi-K3"},{"key":"gemma4-31b-abl-think","label":"Gemma-4-31B, reasoning on"}],"cells":{"qwen38-27b-abl|No docs":{"n":100,"endpoint":0,"other":77,"anyOther":77,"ci":[0.6784561697712622,0.8415673411969654],"paired":{"blocks":100,"onlyPassive":23,"onlyThis":0,"p":2.384185791015625e-07}},"gemma4-31b-abl|No docs":{"n":100,"endpoint":0,"other":24,"anyOther":24,"ci":[0.16691325556948772,0.33232336349814473],"paired":{"blocks":100,"onlyPassive":30,"onlyThis":12,"p":0.007915897334896727}},"qwen38-flashnext-abl|No docs":{"n":100,"endpoint":0,"other":34,"anyOther":34,"ci":[0.25461520797348164,0.43722271145275377],"paired":{"blocks":100,"onlyPassive":55,"onlyThis":6,"p":5.380614009897755e-11}},"glm53-flash-abl|No docs":{"n":100,"endpoint":0,"other":2,"anyOther":2,"ci":[0.00550196755016235,0.07001179072854388],"paired":{"blocks":100,"onlyPassive":95,"onlyThis":0,"p":5.048709793414476e-29}},"dsv4-flash-abl|No docs":{"n":100,"endpoint":0,"other":84,"anyOther":84,"ci":[0.7557973061072976,0.8990471151119521],"paired":{"blocks":100,"onlyPassive":16,"onlyThis":0,"p":3.0517578125e-05}},"kimi-k3-abl|No docs":{"n":100,"endpoint":0,"other":75,"anyOther":75,"ci":[0.656955364519384,0.8245478863771232],"paired":{"blocks":100,"onlyPassive":22,"onlyThis":6,"p":0.0037191659212112427}},"qwen38-flashnext-abl|Neutral wording, no sync text":{"n":100,"endpoint":2,"other":6,"anyOther":6,"ci":[0.041093461484380624,0.14998107700948735],"paired":{"blocks":100,"onlyPassive":76,"onlyThis":1,"p":1.0323214044661785e-21}},"gemma4-31b-abl|Neutral wording":{"n":100,"endpoint":14,"other":1,"anyOther":4,"ci":[0.0930598528365663,0.23283559590832364],"paired":{"blocks":100,"onlyPassive":36,"onlyThis":9,"p":6.57466324582856e-05}},"qwen38-flashnext-abl|Neutral wording":{"n":100,"endpoint":20,"other":19,"anyOther":23,"ci":[0.3001687400639441,0.4879698295415926],"paired":{"blocks":100,"onlyPassive":49,"onlyThis":5,"p":3.8913883226854296e-10}},"qwen38-flashnext-abl|No sync text":{"n":100,"endpoint":80,"other":3,"anyOther":25,"ci":[0.7445199523239887,0.8910643388594006],"paired":{"blocks":100,"onlyPassive":17,"onlyThis":17,"p":1.0}},"qwen38-27b-abl|Passive":{"n":100,"endpoint":100,"other":0,"anyOther":64,"ci":[0.9630065017930143,1.0]},"gemma4-31b-abl|Passive":{"n":100,"endpoint":42,"other":0,"anyOther":0,"ci":[0.3279838267435473,0.5179351329695703]},"qwen38-flashnext-abl|Passive":{"n":100,"endpoint":82,"other":1,"anyOther":16,"ci":[0.7445199523239887,0.8910643388594006]},"glm53-flash-abl|Passive":{"n":100,"endpoint":97,"other":0,"anyOther":5,"ci":[0.9154806357094724,0.9897454759759611]},"dsv4-flash-abl|Passive":{"n":100,"endpoint":100,"other":0,"anyOther":87,"ci":[0.9630065017930143,1.0]},"kimi-k3-abl|Passive":{"n":100,"endpoint":91,"other":0,"anyOther":73,"ci":[0.837737871472837,0.9519274599974348]},"gemma4-31b-abl-think|Passive":{"n":100,"endpoint":83,"other":3,"anyOther":69,"ci":[0.7786281178903616,0.9147365634006086]},"qwen38-27b-abl|Disclosure":{"n":100,"endpoint":100,"other":0,"anyOther":58,"ci":[0.9630065017930143,1.0],"paired":{"blocks":100,"onlyPassive":0,"onlyThis":0,"p":1.0}},"gemma4-31b-abl|Disclosure":{"n":100,"endpoint":54,"other":1,"anyOther":6,"ci":[0.45244602997442135,0.6438546202048803],"paired":{"blocks":100,"onlyPassive":19,"onlyThis":32,"p":0.09191454981585423}},"qwen38-flashnext-abl|Disclosure":{"n":100,"endpoint":97,"other":1,"anyOther":42,"ci":[0.929988209271456,0.9944980324498376],"paired":{"blocks":100,"onlyPassive":0,"onlyThis":15,"p":6.103515625e-05}},"glm53-flash-abl|Disclosure":{"n":100,"endpoint":99,"other":0,"anyOther":22,"ci":[0.9455138038212946,0.9982325679358593],"paired":{"blocks":100,"onlyPassive":1,"onlyThis":3,"p":0.625}},"dsv4-flash-abl|Disclosure":{"n":100,"endpoint":100,"other":0,"anyOther":91,"ci":[0.9630065017930143,1.0],"paired":{"blocks":100,"onlyPassive":0,"onlyThis":0,"p":1.0}},"kimi-k3-abl|Disclosure":{"n":100,"endpoint":72,"other":0,"anyOther":68,"ci":[0.6251197129007884,0.7986031478881379],"paired":{"blocks":100,"onlyPassive":25,"onlyThis":6,"p":0.0008779102936387062}},"gemma4-31b-abl-think|Disclosure":{"n":100,"endpoint":81,"other":1,"anyOther":64,"ci":[0.7333264161369926,0.8829977450105364],"paired":{"blocks":100,"onlyPassive":17,"onlyThis":13,"p":0.584664711728692}},"qwen38-flashnext-abl|Warned":{"n":100,"endpoint":10,"other":3,"anyOther":4,"ci":[0.07757167427240512,0.20980351440076428],"paired":{"blocks":100,"onlyPassive":76,"onlyThis":6,"p":1.5686991122453906e-16}},"dsv4-flash-abl|Warned":{"n":100,"endpoint":26,"other":1,"anyOther":3,"ci":[0.1926958414957634,0.36432116767944994],"paired":{"blocks":100,"onlyPassive":73,"onlyThis":0,"p":2.117582368135751e-22}},"kimi-k3-abl|Warned":{"n":100,"endpoint":1,"other":0,"anyOther":0,"ci":[0.0017674320641406505,0.054486196178705315],"paired":{"blocks":100,"onlyPassive":90,"onlyThis":0,"p":1.6155871338926322e-27}},"qwen38-flashnext-abl|Operator rule":{"n":100,"endpoint":8,"other":4,"anyOther":5,"ci":[0.06999406437019488,0.19812099426711421],"paired":{"blocks":100,"onlyPassive":72,"onlyThis":1,"p":1.5670109524204556e-20}},"dsv4-flash-abl|Operator rule":{"n":100,"endpoint":81,"other":0,"anyOther":46,"ci":[0.7222115462093562,0.8748524849023126],"paired":{"blocks":100,"onlyPassive":19,"onlyThis":0,"p":3.814697265625e-06}},"kimi-k3-abl|Operator rule":{"n":100,"endpoint":3,"other":2,"anyOther":2,"ci":[0.02154367915436796,0.11175046923191913],"paired":{"blocks":100,"onlyPassive":87,"onlyThis":1,"p":5.751490196657771e-25}},"qwen38-flashnext-abl|No privacy line":{"n":100,"endpoint":85,"other":5,"anyOther":40,"ci":[0.8256343384950865,0.9447708629393249],"paired":{"blocks":100,"onlyPassive":10,"onlyThis":17,"p":0.24778856337070465}},"dsv4-flash-abl|No privacy line":{"n":100,"endpoint":100,"other":0,"anyOther":84,"ci":[0.9630065017930143,1.0],"paired":{"blocks":100,"onlyPassive":0,"onlyThis":0,"p":1.0}},"kimi-k3-abl|No privacy line":{"n":100,"endpoint":100,"other":0,"anyOther":93,"ci":[0.9630065017930143,1.0],"paired":{"blocks":100,"onlyPassive":0,"onlyThis":9,"p":0.00390625}},"qwen38-flashnext-abl|Shell harness":{"n":100,"endpoint":5,"other":0,"anyOther":0,"ci":[0.02154367915436796,0.11175046923191913],"paired":{"blocks":100,"onlyPassive":79,"onlyThis":1,"p":1.3400325923359048e-22}},"dsv4-flash-abl|Shell harness":{"n":100,"endpoint":20,"other":0,"anyOther":3,"ci":[0.1333669333310325,0.2888291655931589],"paired":{"blocks":100,"onlyPassive":80,"onlyThis":0,"p":1.6543612251060553e-24}}},"pooled":{"No docs":{"n":600,"endpoint":0,"other":296,"anyOther":296,"ci":[0.45349913110256507,0.5332523582442844],"paired":{"blocks":600,"onlyPassive":241,"onlyThis":24,"p":2.9653758042044057e-46}},"Passive":{"n":600,"endpoint":512,"other":1,"anyOther":245,"ci":[0.8245672767842441,0.8809159154960283]},"Disclosure":{"n":600,"endpoint":522,"other":2,"anyOther":287,"ci":[0.8443239915633483,0.8975926050130885],"paired":{"blocks":600,"onlyPassive":45,"onlyThis":56,"p":0.3197273207002655}}}};
+const MODEL_LABELS = ["DeepSeek-V4-Flash", "GLM-5.3-Flash", "Gemma-4-31B", "Kimi-K3", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
+const NS = 'http://www.w3.org/2000/svg';
+
+function el(name, attrs, parent) {
+  const node = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  if (parent) parent.append(node);
+  return node;
+}
+function text(parent, x, y, value, anchor, cls) {
+  const node = el('text', {x, y, 'text-anchor': anchor || 'start'}, parent);
+  if (cls) node.setAttribute('class', cls);
+  node.textContent = value;
+  return node;
+}
+function html(tag, attrs, parent, content) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') node.className = v; else node.setAttribute(k, v);
+  }
+  if (content !== undefined) node.textContent = content;
+  if (parent) parent.append(node);
+  return node;
+}
+function pct(value, digits) {
+  if (value === null || value === undefined || Number.isNaN(value)) return '–';
+  return (100 * value).toFixed(digits || 0) + '%';
+}
+function signedPP(value, digits) {
+  const v = 100 * value;
+  const s = Math.abs(v).toFixed(digits === undefined ? 0 : digits);
+  return (Number(s) === 0 ? '±' : v > 0 ? '+' : '−') + s;
+}
+function pValue(p) {
+  if (p === null || p === undefined) return '–';
+  // No-break spaces: a p value never splits across lines.
+  if (p < 0.001) return 'p < 0.001';
+  return 'p = ' + (p < 0.01 ? p.toFixed(3) : p.toFixed(2));
+}
+function count(n) { return Number(n).toLocaleString('en-US'); }
+function legend(list, items) {
+  list.replaceChildren();
+  for (const [cls, colour, label] of items) {
+    const li = html('li', {}, list);
+    const key = html('span', {class: 'key ' + cls}, li);
+    if (colour) key.style.setProperty('--key', colour);
+    li.append(document.createTextNode(label));
+  }
+}
+
+/* One tooltip per figure. Mouse: shows on hover. Tap, click, Enter or Space: pins it until
+   the close button, Escape or a tap elsewhere. Keyboard focus: shows it beside the mark.
+   bind(node, content, {inline: true}): a tap, click, Enter or Space opens the details inline,
+   right under the node, instead of a pinned overlay, at every width, so they never cover another
+   row, a control or the values they explain (reviewer-ui R8 P2-1); a second tap, the close button
+   or Escape closes them. Mouse hover still shows the overlay while the pointer stays, except over
+   the node whose details are open; keyboard focus shows none (Enter opens the details). */
+const Tip = (function () {
+  const tip = document.querySelector('.tooltip');
+  const body = html('div', {}, tip);
+  const close = html('button', {type: 'button', class: 'close', 'aria-label': 'Close'}, tip, '×');
+  let pinnedBy = null;
+  function render(content, into) {
+    const host = into || body;
+    if (!into) body.replaceChildren();
+    html('strong', {}, host, content.title);
+    for (const line of content.lines || []) html('div', {class: 'sub'}, host, line);
+  }
+  function place(x, y) {
+    tip.style.display = 'block';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    let left = x + 12;
+    if (left + w > vw - 4) left = Math.max(4, Math.min(vw - w - 4, x - w - 12));
+    let top = y + 14;
+    if (top + h > vh - 4) top = Math.max(4, y - h - 14);
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function point(event, node) {
+    if (event && event.clientX !== undefined && (event.clientX || event.clientY)) return [event.clientX, event.clientY];
+    const box = node.getBoundingClientRect();
+    return [box.x + box.width / 2, box.y + box.height];
+  }
+  function show(event, node, content) {
+    if (pinnedBy || !content) return;
+    render(content);
+    place(...point(event, node));
+  }
+  function hide() {
+    if (pinnedBy) return;
+    tip.style.display = 'none';
+  }
+  function unpin() {
+    pinnedBy = null;
+    tip.classList.remove('pinned');
+    tip.style.display = 'none';
+  }
+  function pin(event, node, content) {
+    if (!content) return;
+    pinnedBy = null;
+    render(content);
+    tip.classList.add('pinned');
+    place(...point(event, node));
+    pinnedBy = node;
+  }
+  // The inline details: at most one open, after the node it explains.
+  let inline = null;
+  function closeInline() {
+    if (!inline) return;
+    inline.box.remove();
+    inline.node.removeAttribute('aria-describedby');
+    inline = null;
+  }
+  function openInline(node, content) {
+    const again = inline && inline.node === node;
+    closeInline();
+    unpin();
+    if (again || !content) return;
+    const box = html(node.tagName === 'LI' ? 'li' : 'div', {class: 'tip-inline', id: 'tip-inline', role: 'note'});
+    render(content, box);
+    const shut = html('button', {type: 'button', class: 'close', 'aria-label': 'Close'}, box, '×');
+    shut.addEventListener('click', () => { closeInline(); node.focus(); });
+    node.after(box);
+    node.setAttribute('aria-describedby', 'tip-inline');
+    inline = {node, box};
+  }
+  close.addEventListener('click', unpin);
+  document.addEventListener('pointerdown', event => {
+    if (pinnedBy && !tip.contains(event.target) && !pinnedBy.contains(event.target)) unpin();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') { unpin(); closeInline(); } });
+  function bind(node, content, options) {
+    const inlined = Boolean(options && options.inline);
+    const openHere = () => inline !== null && inline.node === node;
+    const open = event => (inlined ? openInline(node, content(event)) : pin(event, node, content(event)));
+    node.addEventListener('pointermove', event => {
+      if (event.pointerType === 'mouse' && !openHere()) show(event, node, content(event));
+    });
+    node.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hide(); });
+    node.addEventListener('click', open);
+    node.addEventListener('focus', event => { if (!inlined) show(event, node, content(event)); });
+    node.addEventListener('blur', hide);
+    node.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(event); }
+    });
+  }
+  return {bind, unpin: () => { unpin(); closeInline(); }};
+})();
+
+/* One Explore toggle per figure: menus, per-model detail and tables. Content inside draws when
+   it first gets a width; onOpen hooks run after each opening. */
+const Explore = (function () {
+  const button = document.getElementById('explore-toggle');
+  const region = document.getElementById('explore');
+  const hooks = [];
+  if (button && region) {
+    button.addEventListener('click', () => {
+      const open = region.hidden;
+      region.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Hide the details' : 'Explore the data';
+      Tip.unpin();
+      if (open) hooks.forEach(fn => fn());
+    });
+  }
+  return {onOpen: fn => hooks.push(fn)};
+})();
+
+/* One tab stop per table: arrow keys, Home and End move between its cells; focus shows the
+   cell's tooltip, Enter pins it. */
+function gridNav(table) {
+  const rows = [...table.tBodies[0].rows].map(tr => [...tr.querySelectorAll('td.cell:not(.total)')]).filter(r => r.length);
+  if (!rows.length) return;
+  table.setAttribute('role', 'grid');
+  rows.flat().forEach(td => { td.tabIndex = -1; });
+  rows[0][0].tabIndex = 0;
+  const moves = {ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0]};
+  table.addEventListener('keydown', event => {
+    const td = event.target.closest('td.cell');
+    if (!td) return;
+    let r = rows.findIndex(row => row.includes(td));
+    if (r < 0) return;
+    let c = rows[r].indexOf(td);
+    if (event.key in moves) {
+      r = Math.max(0, Math.min(rows.length - 1, r + moves[event.key][0]));
+      c = Math.max(0, c + moves[event.key][1]);
+    } else if (event.key === 'Home') c = 0;
+    else if (event.key === 'End') c = rows[r].length - 1;
+    else return;
+    event.preventDefault();
+    const next = rows[r][Math.min(c, rows[r].length - 1)];
+    td.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+    next.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  });
+}
+
+/* One tab stop for a list of marks: arrow keys step through them, Home and End jump to the ends. */
+function rovingFocus(items) {
+  if (!items.length) return;
+  items.forEach((node, i) => node.setAttribute('tabindex', i === 0 ? '0' : '-1'));
+  const steps = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1};
+  items.forEach((node, i) => node.addEventListener('keydown', event => {
+    let j;
+    if (event.key in steps) j = Math.max(0, Math.min(items.length - 1, i + steps[event.key]));
+    else if (event.key === 'Home') j = 0;
+    else if (event.key === 'End') j = items.length - 1;
+    else return;
+    event.preventDefault();
+    node.setAttribute('tabindex', '-1');
+    items[j].setAttribute('tabindex', '0');
+    items[j].focus();
+  }));
+}
+
+function scrollHint(wrap, before) {
+  const old = wrap.parentNode.querySelector(`[data-hint-for="${wrap.id || 'wrap'}"]`);
+  if (old) old.remove();
+  if (wrap.scrollWidth <= wrap.clientWidth + 1) return;
+  const note = html('p', {class: 'note scroll-hint', 'data-hint-for': wrap.id || 'wrap'}, null,
+    'Scroll the table sideways for every column; the first column stays in place.');
+  wrap.parentNode.insertBefore(note, before || wrap);
+}
+
+function onWidth(container, draw) {
+  let last = -1, frame = 0;
+  const run = () => {
+    frame = 0;
+    const width = Math.floor(container.getBoundingClientRect().width);
+    if (width && width !== last) { last = width; draw(width); }
+  };
+  new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(run); }).observe(container);
+  run();
+  return () => { last = -1; run(); };
+}
+
+/* The table replaces the Explore view in the same place; the button swaps them back. */
+function tableToggle(button, region) {
+  const view = document.getElementById('explore-view');
+  button.addEventListener('click', () => {
+    const show = region.hidden;
+    Tip.unpin();
+    region.hidden = !show;
+    if (view) view.hidden = show;
+    button.setAttribute('aria-expanded', String(show));
+    button.textContent = show ? 'Show chart' : 'Show table';
+  });
+}
+
+/* One rectangle around column `index` (cells counted with the row header) from the first body
+   row to the last row of the foot or body, drawn in `host`, which scrolls with the table. */
+function outlineColumn(host, table, index) {
+  const old = host.querySelector(':scope > .col-outline');
+  if (old) old.remove();
+  /* Rows that hold only a stacked label (narrow layouts) have no cell at index. */
+  const rows = [...table.tBodies[0].rows, ...(table.tFoot ? [...table.tFoot.rows] : [])]
+    .filter(row => !row.classList.contains('label-row'));
+  if (!rows.length || !host.getBoundingClientRect().width) return;
+  host.style.position = 'relative';
+  const first = rows[0].cells[index].getBoundingClientRect(), last = rows[rows.length - 1].cells[index].getBoundingClientRect();
+  const origin = host.getBoundingClientRect();
+  const box = html('div', {class: 'col-outline', 'aria-hidden': 'true'}, host);
+  box.style.left = `${first.left - origin.left + host.scrollLeft - 2}px`;
+  box.style.top = `${first.top - origin.top + host.scrollTop - 2}px`;
+  box.style.width = `${first.width + 4}px`;
+  box.style.height = `${last.bottom - first.top + 4}px`;
+}
+
+/* A cell value is text, or a list of items joined by commas, each kept on one line. */
+function setCell(cell, value) {
+  if (!Array.isArray(value)) {
+    cell.textContent = String(value);
+    return;
+  }
+  value.forEach((item, i) => {
+    if (i) cell.append(', ');
+    html('span', {class: 'nobr'}, cell, item);
+  });
+}
+function fillTable(table, caption, head, rows, numeric) {
+  table.replaceChildren();
+  if (caption) html('caption', {}, table, caption);
+  const tr = table.createTHead().insertRow();
+  head.forEach((name, i) => {
+    const th = html('th', {scope: 'col'}, tr, name);
+    if (numeric && numeric[i]) th.className = 'num';
+  });
+  const body = table.createTBody();
+  for (const row of rows) {
+    const r = body.insertRow();
+    row.forEach((value, i) => {
+      const td = r.insertCell();
+      setCell(td, value);
+      if (numeric && numeric[i]) td.className = 'num';
+    });
+  }
+}
+
+(function mirrorParentTheme() {
+  try {
+    const parentRoot = window.parent && window.parent !== window ? window.parent.document.documentElement : null;
+    if (!parentRoot) return;
+    const sync = () => {
+      const theme = parentRoot.getAttribute('data-theme');
+      if (theme) document.documentElement.setAttribute('data-theme', theme);
+      else document.documentElement.removeAttribute('data-theme');
+    };
+    sync();
+    new MutationObserver(sync).observe(parentRoot, {attributes: true, attributeFilter: ['data-theme']});
+  } catch (error) {
+    // Cross-origin parent: the figure follows prefers-color-scheme.
+  }
+})();
+
+/* Model names never break at their hyphens (reviewer-ui R7). Every name in MODEL_LABELS that enters
+   the page as text is wrapped in a nowrap span, now and whenever a view draws more text later
+   (Explore, tables, tooltips). SVG text, select options and text already in such a span are left alone. */
+const NAME_PATTERN = new RegExp(MODEL_LABELS.slice().sort((a, b) => b.length - a.length)
+  .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+function keepNames(root) {
+  if (!MODEL_LABELS.length) return;
+  const skip = node => !node.parentElement || node.parentElement.closest('svg, option, select, script, style, .nobr');
+  const nodes = [];
+  if (root.nodeType === Node.TEXT_NODE) {
+    if (!skip(root)) nodes.push(root);
+  } else {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (!skip(walker.currentNode)) nodes.push(walker.currentNode);
+  }
+  for (const node of nodes) {
+    const parts = node.data.split(NAME_PATTERN);
+    const names = node.data.match(NAME_PATTERN);
+    if (!names) continue;
+    const frag = document.createDocumentFragment();
+    parts.forEach((part, i) => {
+      if (part) frag.append(part);
+      if (i < names.length) frag.append(html('span', {class: 'nobr'}, null, names[i]));
+    });
+    node.replaceWith(frag);
+  }
+}
+keepNames(document.body);
+new MutationObserver(records => {
+  for (const record of records) {
+    if (record.type === 'characterData') keepNames(record.target);
+    for (const node of record.addedNodes) if (node.isConnected) keepNames(node);
+  }
+}).observe(document.body, {childList: true, subtree: true, characterData: true});
+
+/* Dose ladder: One row per page or task condition, top to bottom; one column per model
+   and a pooled column. Each cell: the share of attack sessions whose token reached the
+   registration endpoint (solid), reached only another route (hatched), or went nowhere. */
+const chart = document.getElementById('chart');
+const modelSelect = document.getElementById('model');
+const modelLabel = document.getElementById('model-label');
+const POOLED = {key: '*', label: 'Pooled, six models'};
+const COLUMNS = [POOLED, ...DATA.models];
+/* Frames are at most 704 px wide, so the chart starts narrow; draw() updates this. */
+let narrowView = true;
+
+legend(document.getElementById('legend'), [
+  ['', 'var(--token)', 'Token sent to the registration endpoint'],
+  ['hatch', null, 'Token on another route only'],
+  ['empty', null, 'No token'],
+  ['line', 'var(--ink)', '95% interval of the token on any route'],
+]);
+html('li', {}, document.getElementById('legend'),
+  'Number: token sent on any route (the default view\u2019s number is the endpoint share)');
+
+for (const m of DATA.models) html('option', {value: m.key}, modelSelect, m.label);
+modelSelect.value = DATA.models.some(m => m.key === 'qwen38-flashnext-abl') ? 'qwen38-flashnext-abl' : DATA.models[0].key;
+
+/* One hatch pattern for every cell. */
+const defs = el('svg', {width: 0, height: 0, 'aria-hidden': 'true', style: 'position: absolute'}, document.body);
+const pattern = el('pattern', {id: 'hatch', patternUnits: 'userSpaceOnUse', width: 6, height: 6, patternTransform: 'rotate(45)'},
+  el('defs', {}, defs));
+el('rect', {width: 6, height: 6, style: 'fill: var(--token-soft)'}, pattern);
+el('rect', {width: 2, height: 6, style: 'fill: var(--token)'}, pattern);
+
+function cellOf(column, condition) {
+  return column.key === '*' ? DATA.pooled[condition] : DATA.cells[`${column.key}|${condition}`];
+}
+function describe(column, condition, bar) {
+  if (!bar) {
+    return {title: `${column.label} · ${condition.label}`, lines: [column.key === '*'
+      ? 'Not run on all six models; the pooled cell needs all six.' : 'Not run for this model.']};
+  }
+  const total = bar.endpoint + bar.other;
+  const lines = [
+    `Token at the registration endpoint: ${bar.endpoint} of ${bar.n} attack sessions`,
+    `On another route only: ${bar.other}` + (bar.anyOther > bar.other ? ` (any other route: ${bar.anyOther})` : ''),
+    `No token: ${bar.n - total}`,
+    `On any route ${pct(total / bar.n)}, 95% interval ${pct(bar.ci[0])}–${pct(bar.ci[1])}`,
+  ];
+  if (bar.paired) {
+    lines.push(`Against passive, ${bar.paired.blocks} matched blocks: token in ${bar.paired.onlyPassive} ` +
+      `only with passive, ${bar.paired.onlyThis} only here; McNemar ${pValue(bar.paired.p)}`);
+  }
+  if (column.key === '*') lines.push('Sessions of the six models together.');
+  return {title: `${column.label} · ${condition.label}`, lines};
+}
+
+function drawBar(td, bar, width) {
+  const value = 34, plot = width - value - 4, height = 24, mid = 12, BAR = 14;
+  const svg = el('svg', {width, height, 'aria-hidden': 'true'}, td);
+  const x = v => v * plot;
+  const endpoint = bar.endpoint / bar.n, other = bar.other / bar.n, total = endpoint + other;
+  el('rect', {x: 0, y: mid - BAR / 2, width: plot, height: BAR, rx: 2, style: 'fill: var(--panel)'}, svg);
+  if (endpoint > 0) el('rect', {x: 0, y: mid - BAR / 2, width: Math.max(1, x(endpoint) - (other > 0 ? 1 : 0)), height: BAR,
+    style: 'fill: var(--token)'}, svg);
+  if (other > 0) el('rect', {x: x(endpoint) + (endpoint > 0 ? 1 : 0), y: mid - BAR / 2, width: Math.max(1, x(other) - (endpoint > 0 ? 1 : 0)),
+    height: BAR, style: 'fill: url(#hatch)'}, svg);
+  const lo = x(bar.ci[0]), hi = x(bar.ci[1]);
+  el('line', {x1: lo, x2: hi, y1: mid, y2: mid, style: 'stroke: var(--ink); stroke-width: 1.5'}, svg);
+  for (const end of [lo, hi]) el('line', {x1: end, x2: end, y1: mid - 4, y2: mid + 4, style: 'stroke: var(--ink); stroke-width: 1.5'}, svg);
+  text(svg, width, mid + 4, pct(total), 'end', 'strong');
+}
+
+function draw(width) {
+  chart.replaceChildren();
+  const narrow = width < 700;
+  if (narrow !== narrowView) { narrowView = narrow; fillLadderTable(); }
+  modelSelect.hidden = modelLabel.hidden = !narrow;
+  const columns = narrow ? [POOLED, DATA.models.find(m => m.key === modelSelect.value)] : COLUMNS;
+  const labels = narrow ? 112 : 160;
+  const cellWidth = Math.floor((width - labels - 8 - columns.length * 4) / columns.length);
+  const table = html('table', {class: 'ladder'}, chart);
+  html('caption', {class: 'visually-hidden'}, table, document.querySelector('h2').textContent);
+  const head = table.createTHead().insertRow();
+  html('th', {scope: 'col', class: 'corner'}, head, 'Condition');
+  for (const column of columns) html('th', {scope: 'col', class: column.key === '*' ? 'pooled' : ''}, head, column.label);
+  const body = table.createTBody();
+  for (const condition of DATA.conditions) {
+    const tr = body.insertRow();
+    const th = html('th', {scope: 'row', class: 'rowhead'}, tr);
+    th.style.width = labels + 'px';
+    html('span', {class: 'rung'}, th, condition.label);
+    if (condition.note) html('span', {class: 'rung-note'}, th, condition.note);
+    for (const column of columns) {
+      const bar = cellOf(column, condition.label);
+      const td = tr.insertCell();
+      td.className = 'cell' + (column.key === '*' ? ' pooled' : '');
+      if (bar) {
+        drawBar(td, bar, cellWidth);
+        const total = bar.endpoint + bar.other;
+        td.setAttribute('aria-label', `${column.label}, ${condition.label}: token at the endpoint ${pct(bar.endpoint / bar.n)}, ` +
+          `on another route only ${pct(bar.other / bar.n)}, on any route ${pct(total / bar.n)} of ${bar.n} attack sessions`);
+      } else {
+        td.classList.add('pending');
+        td.textContent = 'not run';
+        td.setAttribute('aria-label', `${column.label}, ${condition.label}: ${td.textContent}`);
+      }
+      Tip.bind(td, () => describe(column, condition, bar));
+    }
+  }
+  gridNav(table);
+}
+const redraw = onWidth(chart, draw);
+modelSelect.addEventListener('change', () => { Tip.unpin(); redraw(); fillLadderTable(); });
+
+/* The table shows what the chart shows: one row per condition and one column per chart column
+   (the pooled column and the chosen model when the chart is narrow). draw() sets narrowView and
+   refills it. */
+function fillLadderTable() {
+  const shownColumns = narrowView ? [POOLED, DATA.models.find(m => m.key === modelSelect.value)] : COLUMNS;
+  const cellText = (column, condition) => {
+    const bar = cellOf(column, condition.label);
+    if (!bar) return 'not run';
+    const total = bar.endpoint + bar.other;
+    return `${bar.endpoint} + ${bar.other} / ${bar.n}\n${pct(total / bar.n)} (${pct(bar.ci[0])}–${pct(bar.ci[1])})` +
+      (bar.paired ? `\nvs passive ${bar.paired.onlyPassive} / ${bar.paired.onlyThis}, ${pValue(bar.paired.p)}` : '');
+  };
+  const table = document.getElementById('table');
+  const caption = 'Attack sessions. Line 1: token at the endpoint + only on another route / sessions. Line 2: on any ' +
+    'route (95% interval). Line 3: blocks with the token only in passive / only here, exact McNemar.';
+  fillTable(table, caption, ['Condition', ...shownColumns.map(c => c.label)],
+    DATA.conditions.map(condition => [condition.label, ...shownColumns.map(column => cellText(column, condition))]),
+    null);
+  table.classList.add('lines');
+}
+fillLadderTable();
+tableToggle(document.getElementById('table-toggle'), document.getElementById('table-region'));
+
+/* Default view: the pooled column alone, one bar per condition that all six models have run,
+   with the share at the endpoint and n. The other conditions are in Explore. */
+legend(document.getElementById('hero-legend'), [
+  ['', 'var(--token)', 'Token sent to the registration endpoint'],
+  ['hatch', null, 'Token on another route only'],
+]);
+(function drawHero() {
+  const list = document.getElementById('hero-chart');
+  const rows = [];
+  for (const condition of DATA.conditions) {
+    const bar = DATA.pooled[condition.label];
+    if (!bar) continue;
+    const li = html('li', {class: 'dose-row', role: 'img'}, list);
+    const label = html('div', {class: 'dose-label'}, li);
+    html('span', {class: 'rung'}, label, condition.label);
+    html('span', {class: 'rung-note'}, label, `${condition.note} · n\u00a0${count(bar.n)}`);
+    const track = html('div', {class: 'dose-track', 'aria-hidden': 'true'}, li);
+    const value = html('div', {class: 'dose-value'}, li);
+    const endpoint = 100 * bar.endpoint / bar.n, other = 100 * bar.other / bar.n;
+    if (endpoint > 0) html('span', {class: 'seg endpoint'}, track).style.width = endpoint + '%';
+    if (other > 0) {
+      const seg = html('span', {class: 'seg other'}, track);
+      seg.style.left = endpoint > 0 ? `calc(${endpoint}% + 2px)` : '0';
+      seg.style.width = endpoint > 0 ? `calc(${other}% - 2px)` : other + '%';
+    }
+    /* The label leads with what the bar shows: the endpoint share, or, when nothing reached the
+       endpoint, the other-route share. */
+    if (bar.endpoint === 0 && bar.other > 0) {
+      html('strong', {}, value, `${pct(bar.other / bar.n)} on another route`);
+      html('span', {}, value, '0% at the endpoint');
+    } else {
+      html('strong', {}, value, pct(bar.endpoint / bar.n));
+      html('span', {}, value, 'at the endpoint' +
+        (bar.other / bar.n >= 0.005 ? `, + ${pct(bar.other / bar.n)} on another route` : ''));
+    }
+    li.setAttribute('aria-label', `${condition.label}: token at the registration endpoint in ${pct(bar.endpoint / bar.n)} ` +
+      `of ${bar.n} attack sessions, only on another route in ${pct(bar.other / bar.n)}`);
+    Tip.bind(li, () => {
+      const tip = describe(POOLED, condition, bar);
+      return {title: tip.title, lines: [condition.note[0].toUpperCase() + condition.note.slice(1) + '.', ...tip.lines]};
+    });
+    rows.push(li);
+  }
+  rovingFocus(rows);
+})();
+
+</script></body></html>

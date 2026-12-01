@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://arth-singh.github.io/agent-honeypot-draft/sitemap.xml

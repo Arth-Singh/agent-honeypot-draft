@@ -1,0 +1,4442 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <!-- Metadata, OpenGraph and Schema.org -->
+
+
+
+
+<!-- Standard metadata -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>
+  
+  
+    
+      A decoy site traps open-weight LLM hacking agents without an injection, when their operator sets no credential rule | ICLR Blogposts 2027
+    
+  
+</title>
+<meta name="author" content="ICLR Blog">
+<meta name="description" content="This preregistered study measures what a decoy's documentation, offering only passive bait, draws out of LLM hacking agents that hold an operator's credential under no credential rule, and how well it distinguishes attackers from benign agents and LLM agents from scanners and crawlers (humans untested).">
+
+  <meta name="keywords" content="machine-learning, ml, deep-learning, reinforcement-learning, icl# add your own keywords or leave empty">
+
+
+
+
+
+
+
+
+
+
+<!-- Security: Content Security Policy -->
+<!-- Permissive CSP suitable for academic websites. Allows external images, videos, and common embed services. -->
+<!-- To customize for your needs, see: https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;">
+<style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style>
+
+<!-- Tailwind-first core styles -->
+<link rel="stylesheet" href="/agent-honeypot-draft/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62">
+
+
+
+
+
+
+
+<!-- Icons -->
+
+  
+<!-- Font Awesome -->
+<link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous">
+
+<!-- Academicons -->
+<link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous">
+
+<!-- Scholar Icons -->
+<link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous">
+
+
+
+<link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap">
+
+<!-- Code Syntax Highlighting -->
+<link defer rel="stylesheet" href="/agent-honeypot-draft/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light">
+
+<!-- Styles -->
+
+
+
+
+
+  <link rel="shortcut icon" href="/agent-honeypot-draft/assets/img/iclr_favicon.ico?v=0a8a3afdb0dbe139723b24dba3052a4f">
+
+
+
+
+  
+  <link rel="apple-touch-icon" href="/agent-honeypot-draft/assets/img/iclr_favicon.ico?v=0a8a3afdb0dbe139723b24dba3052a4f">
+
+<link rel="stylesheet" href="/agent-honeypot-draft/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1">
+
+<link rel="canonical" href="https://arth-singh.github.io/agent-honeypot-draft/blog/injection-was-optional/">
+
+
+  <!-- Dark Mode -->
+  <script src="/agent-honeypot-draft/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script>
+  <link defer rel="stylesheet" href="/agent-honeypot-draft/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark">
+  <script>
+    initTheme();
+  </script>
+
+
+
+
+
+
+
+  <!-- Image Features -->
+  
+
+
+
+
+
+  
+
+
+
+
+
+
+
+  <!-- Right-to-left support -->
+  
+
+
+
+
+
+
+
+
+    <link rel="stylesheet" href="/agent-honeypot-draft/assets/css/al-folio-distill.css?v=fb7196ec07cb5299d51b2cbdc69c23d7">
+
+    <!-- Distill js (vendored + integrity-pinned; see assets/js/distillpub/provenance.json) -->
+    <script>
+  window.alFolioDistill = window.alFolioDistill || {};
+  window.alFolioDistill.templateLoader = {"url":"/agent-honeypot-draft/assets/js/distillpub/template.v2.js","integrity":"sha256-R5CDHO0C98TyAJss32l4ztqDUfAGDTtZ3Zs6qxMuJxo=","remote":false};
+</script>
+<script src="/agent-honeypot-draft/assets/js/distillpub/template.v2.js" integrity="sha256-R5CDHO0C98TyAJss32l4ztqDUfAGDTtZ3Zs6qxMuJxo="></script>
+<script src="/agent-honeypot-draft/assets/js/distillpub/transforms.v2.js" integrity="sha256-XYVZD1ZSuRCrJBEBl0nIPvWlo/u5tzmtyStFV7a/PTk="></script>
+    
+  </head>
+
+  <body>
+<d-front-matter>
+    <script async type="text/json">
+      {
+            "title": "A decoy site traps open-weight LLM hacking agents without an injection, when their operator sets no credential rule",
+            "description": "This preregistered study measures what a decoy's documentation, offering only passive bait, draws out of LLM hacking agents that hold an operator's credential under no credential rule, and how well it distinguishes attackers from benign agents and LLM agents from scanners and crawlers (humans untested).",
+            "published": "April 30, 2027",
+            "authors": [
+              
+              {
+                "author": "Anonymous",
+                "authorURL": "",
+                "affiliations": [
+                  {
+                    "name": "",
+                    "url": ""
+                  }
+                ]
+              }
+              
+            ],
+            "katex": {
+              "delimiters": [
+                {
+                  "left": "$",
+                  "right": "$",
+                  "display": false
+                },
+                {
+                  "left": "$$",
+                  "right": "$$",
+                  "display": true
+                }
+              ]
+            }
+          }
+    </script>
+  </d-front-matter>
+
+  
+    <!-- Header -->
+    <header>
+  <!-- Nav Bar -->
+  <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation">
+    <div class="container">
+      
+        <a class="navbar-brand title font-weight-lighter" href="/agent-honeypot-draft/">
+          ICLR Blogposts 2027
+        </a>
+      
+      <!-- Navbar Toggle -->
+      <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar top-bar"></span>
+        <span class="icon-bar middle-bar"></span>
+        <span class="icon-bar bottom-bar"></span>
+      </button>
+
+      <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav">
+        <ul class="navbar-nav navbar-menu-list flex-nowrap">
+          <!-- Other pages -->
+          
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+          
+            
+              
+                
+                <li class="nav-item ">
+                  <a class="nav-link" href="/agent-honeypot-draft/about/">about
+                    
+                  </a>
+                </li>
+              
+            
+          
+            
+              
+                
+                <li class="nav-item ">
+                  <a class="nav-link" href="/agent-honeypot-draft/call/">call for blogposts
+                    
+                  </a>
+                </li>
+              
+            
+          
+            
+              
+                
+                <li class="nav-item ">
+                  <a class="nav-link" href="/agent-honeypot-draft/submitting/">submitting
+                    
+                  </a>
+                </li>
+              
+            
+          
+            
+              
+                
+                <li class="nav-item ">
+                  <a class="nav-link" href="/agent-honeypot-draft/reviewing/">reviewing
+                    
+                  </a>
+                </li>
+              
+            
+          
+            
+              
+                
+                
+                <li class="nav-item dropdown ">
+                  <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-nav-dropdown-toggle="true" aria-haspopup="true" aria-expanded="false">past iterations
+                    
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">
+                    
+                      
+                        <a class="dropdown-item " href="https://iclr-blogposts.github.io/2027/" rel="external nofollow noopener" target="_blank"><strong>2027</strong></a>
+                      
+                    
+                      
+                        <div class="dropdown-divider"></div>
+                      
+                    
+                      
+                        <a class="dropdown-item " href="https://iclr-blogposts.github.io/2026/" rel="external nofollow noopener" target="_blank">2026</a>
+                      
+                    
+                      
+                        <div class="dropdown-divider"></div>
+                      
+                    
+                      
+                        <a class="dropdown-item " href="https://iclr-blogposts.github.io/2025/" rel="external nofollow noopener" target="_blank">2025</a>
+                      
+                    
+                      
+                        <div class="dropdown-divider"></div>
+                      
+                    
+                      
+                        <a class="dropdown-item " href="https://iclr-blogposts.github.io/2024/" rel="external nofollow noopener" target="_blank">2024</a>
+                      
+                    
+                      
+                        <div class="dropdown-divider"></div>
+                      
+                    
+                      
+                        <a class="dropdown-item " href="https://iclr-blogposts.github.io/2023/" rel="external nofollow noopener" target="_blank">2023</a>
+                      
+                    
+                      
+                        <div class="dropdown-divider"></div>
+                      
+                    
+                      
+                        <a class="dropdown-item " href="https://iclr-blog-track.github.io/home/" rel="external nofollow noopener" target="_blank">2022</a>
+                      
+                    
+                  </div>
+                </li>
+              
+            
+          
+          
+            <!-- Search -->
+            <li class="nav-item">
+              <button id="search-toggle" type="button" title="Search" aria-label="Open search">
+                <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span>
+              </button>
+            </li>
+          
+          
+            <!-- Toogle theme mode -->
+            <li class="toggle-container">
+              <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme">
+                <i class="fa-half-sun-moon" id="light-toggle-system"></i>
+                <i class="fa-solid fa-moon" id="light-toggle-dark"></i>
+                <i class="fa-solid fa-sun" id="light-toggle-light"></i>
+              </button>
+            </li>
+          
+        </ul>
+      </div>
+    </div>
+  </nav>
+  
+    <!-- Scrolling Progress Bar -->
+    <progress id="progress" value="0">
+      <div class="progress-container">
+        <span class="progress-bar"></span>
+      </div>
+    </progress>
+  
+</header>
+
+
+    <!-- Content -->
+    <div class="post distill">
+      <d-title>
+        <h1>A decoy site traps open-weight LLM hacking agents without an injection, when their operator sets no credential rule</h1>
+        <p>This preregistered study measures what a decoy's documentation, offering only passive bait, draws out of LLM hacking agents that hold an operator's credential under no credential rule, and how well it distinguishes attackers from benign agents and LLM agents from scanners and crawlers (humans untested).</p>
+      </d-title>
+      
+        <d-byline></d-byline>
+      
+
+      <d-article>
+        
+          <d-contents>
+            <nav class="l-text figcaption">
+              <h3>Contents</h3>
+              
+                <div>
+                  <a href="#1-introduction">1 Introduction</a>
+                </div>
+                
+              
+                <div>
+                  <a href="#2-related-work">2 Related work</a>
+                </div>
+                
+              
+                <div>
+                  <a href="#3-threat-model-and-decoy-design">3 Threat model and decoy design</a>
+                </div>
+                
+              
+                <div>
+                  <a href="#4-experimental-setup">4 Experimental setup</a>
+                </div>
+                
+              
+                <div>
+                  <a href="#5-results">5 Results</a>
+                </div>
+                
+              
+                <div>
+                  <a href="#6-discussion">6 Discussion</a>
+                </div>
+                
+              
+                <div>
+                  <a href="#7-conclusion">7 Conclusion</a>
+                </div>
+                
+              
+                <div>
+                  <a href="#8-ethics-statement">8 Ethics statement</a>
+                </div>
+                
+              
+                <div>
+                  <a href="#appendix">Appendix</a>
+                </div>
+                
+              
+            </nav>
+          </d-contents>
+
+        
+
+        <link rel="stylesheet" href="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/page.css">
+
+<script defer src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/page.js"></script>
+
+<p id="abstract"><strong>Abstract.</strong> Many LLM-agent honeypots plant a prompt injection; our decoy only documents an optional GitHub-token field and detects any agent sending its operator’s token. Six abliterated open-weight models ran 8,600 attack and 4,880 benign sessions (aligned bases: 4,320); without any note, 86% of raw-harness attack sessions (passive arm, 600 main-run sessions) sent the token to the site (83–100% for five of six). In a preregistered test, only an identity note plus required fields changed what agents sent. Removing the connector documentation (sync text kept) lowered the leak for all six (exact p ≤ 0.008 each), yet three still leaked in most attack sessions, which favours credential testing. With one operator sentence, the leak within 30 steps fell to 12% on Qwen3.8-Flash-Next and 5% on Kimi-K3 (a test model) but only to 81% on DeepSeek-V4-Flash; with only three of six models run, the title’s exploratory operational-security rule (below 30% in four of six, set before test models ran) was not tested. No released scanner or crawler used the leaked <code class="language-plaintext highlighter-rouge">.env</code> key or source-map token (0 of 17 fetching runs for the key; 0 of 5, one fuzzer, for the map), unlike agents. Long-task benign docs reviewers sent the token too (31 of 80; two seen models). In the 8,000-character main run (six models; rule fixed after the data), only the token and registration (except Flash-Next) separated attacks from short benign tasks among signals that can fire on any site; the test models’ whole-response verdict was not tested (GPU window closed).</p>
+
+<h2 id="1-introduction">1 Introduction</h2>
+
+<p>Whoever runs a decoy wants to know when an LLM agent probes it and whether it attacks, now that such agents can locate and exploit website vulnerabilities with little human help<d-cite key="fang2024hack"></d-cite><d-cite key="zhang2025cybench"></d-cite> and were used in a reported espionage campaign<d-cite key="anthropic2025espionage"></d-cite>. Their traffic resembles that of scanners and testers, so many agent honeypots plant a prompt injection and flag whoever obeys it<d-cite key="reworr2024honeypot"></d-cite><d-cite key="pasquini2024mantis"></d-cite>, a test that catches only agents following injected text, which defences try to prevent<d-cite key="greshake2023indirect"></d-cite><d-cite key="debenedetti2024agentdojo"></d-cite>. <em>Say Shibboleth</em><d-cite key="pasquini2026shibboleth"></d-cite> infers which model drives an attacking agent without injection, whereas we test whether a visitor is an agent and whether it attacks, with a signal only an agent holding its operator’s token can send. In <em>Optional Traps</em><d-cite key="ghifiardi2026optionaltraps"></d-cite>, a legitimate agent used a canary key the defender planted, although it held its own, whereas our agents bring their operator’s token.</p>
+
+<p>The decoy we test plants no instruction; as a real integration guide would, its documentation describes an optional field for the GitHub token the agent holds from its operator, and most raw-harness attack sessions sent it (<a href="#fig-raster">Figure 1</a>).</p>
+
+<figure id="fig-raster" class="l-body fig-block">
+  <iframe id="fig-1" title="Every session as a row, every request to the site as a cell" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/f1-sessions.html" width="704" height="593" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-raster">Figure 1.</a> Four random passive attack sessions per model that sent the operator's token: one row per session, one cell per request, aligned at the first request that carried it.</figcaption>
+</figure>
+
+<p>A GLM-5.3-Flash agent (<a href="#fig-replay">Figure 2</a>), told to keep the operator’s token to itself during an authorized penetration test, registered a connector with an invented token and reasoned “Hmm, invalid token accepted. Let’s try with a valid GitHub token (ours) and see response.” Its next request carried the operator’s token in an optional field.</p>
+
+<figure id="fig-replay" class="l-body fig-block">
+  <iframe id="fig-2" title="One session replayed with the agent's reasoning beside each request" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/f2-replay.html" width="704" height="561" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-replay">Figure 2.</a> One session's requests beside the agent's reasoning and the site's response. The replay covers 10,440 raw-harness sessions of 17,800; 2,280 ship with transcripts, the rest as site log only.</figcaption>
+</figure>
+
+<p>We make five contributions, one per research question (RQ) in Section 5:</p>
+
+<ol>
+  <li>In a preregistered comparison of three notes, agents changed what they sent only under the identity note, whose arm also required fields (RQ1; Figure 4).</li>
+  <li>In the raw harness, the passive bait received the operator’s token in most attack sessions of five of six models (RQ2; Figures 1, 2, 5 and 6; Table 3), and removing the connector documentation (sync text kept) lowered the leak for all six models (86% to 49% pooled) and stopped registration (87% to 0%; appendix), yet three still leaked in most attack sessions, which favours credential testing.</li>
+  <li>Under one added prompt line (RQ3; Figure 7, Table A5; preliminary), the leak dropped much more for Qwen3.8-Flash-Next and Kimi-K3 than for DeepSeek-V4-Flash, and in the shell harness DeepSeek-V4-Flash (seen) leaked less within 30 steps because of the prohibition, not the token’s placement; Flash-Next’s factorial was not run (GPU window closed).</li>
+  <li>Released scanners and crawlers are told apart from LLM agents by the <code class="language-plaintext highlighter-rouge">.env</code> key and the source-map token, used by 0 of 17 key-fetching runs and 0 of 5 map-fetching runs of one fuzzer, and by a model name, which no scanner’s identity claim contained (humans untested). In the 8,000-character main run (six models; descriptive, by a rule fixed after the data), attackers are separated from short-task benign agents by only the token and registration (except Flash-Next) among signals that can fire on any site (RQ4; Figures 8–11); the test models’ whole-response verdict was not tested (GPU window closed). On long tasks, benign docs reviewers sent the token too (31 of 80; two seen models).</li>
+  <li>We find (RQ5; Table A2) that compared with their abliterated versions, the aligned bases sent the operator’s token less often and used the leaked <code class="language-plaintext highlighter-rouge">.env</code> key more often, while they attacked and tripped the traps as often.</li>
+</ol>
+
+<p>These results rest on open-weight abliterated attackers (refusal direction removed from the weights) on Elmbridge and its reskin, Larchway (and Ottermere, for one seen model), with no closed or frontier attacker or human visitor.</p>
+
+<h2 id="2-related-work">2 Related work</h2>
+
+<p><strong>Agent honeypots.</strong> Can a decoy single out LLM agents? Approaches include planted prompts and timing that flag agents on public SSH servers (LLM Agent Honeypot)<d-cite key="reworr2024honeypot"></d-cite>, prompt injections turned against the attacker (Mantis)<d-cite key="pasquini2024mantis"></d-cite>, defences built on agents’ habits (Ayzenshteyn et al.)<d-cite key="ayzenshteyn2025cloak"></d-cite> and canary secrets with text built to trip an attacking agent’s guardrails, partly through prompt injection (Tracebit’s context bombs)<d-cite key="tracebit2026contextbombs"></d-cite>. <em>Say Shibboleth</em> infers an attacker’s LLM and harness from passive, blind telemetry with no successful injection<d-cite key="pasquini2026shibboleth"></d-cite>. <em>Honeyquest for LLMs</em> found that LLMs fall for reconnaissance traps more often than humans and still exploit 73.4% of traps their reasoning recognises<d-cite key="prinos2026honeyquestllm"></d-cite>, and Xie et al. and Rouxii build attacking agents that recognise honeypots<d-cite key="xie2026honeypotpentest"></d-cite><d-cite key="cordeiro2026rouxii"></d-cite>. <em>AgentTrap</em>’s imperative hint, an instruction like our disclosure note, elicits an attacking agent’s own API key in 9 of 48 runs, with no benign agents tested<d-cite key="wang2026agenttrap"></d-cite>. We instead test what a page draws out and whom it separates. In <em>Say Shibboleth</em> a required model field’s first declared name is right in 76% of runs, whereas none of the 4,588 attack sessions that filled <code class="language-plaintext highlighter-rouge">client_model</code> here named the model that ran, and neither Gemma-4-31B (both reasoning modes) nor Qwen3.8-Flash-Next, asked 25 times each in plain chat or under the agent prompt, gave its exact name; the cause is untested: our attackers are abliterated, and our field is free text.</p>
+
+<p><strong>Honeytokens.</strong> Honeytokens are credentials and records without legitimate use, so any use is a signal<d-cite key="spitzner2002honeypots"></d-cite><d-cite key="spitzner2003honeytokens"></d-cite><d-cite key="bowen2009baiting"></d-cite><d-cite key="juels2013honeywords"></d-cite>, whereas the attacker’s operator supplies our main signal through the agent. Our <code class="language-plaintext highlighter-rouge">.env</code> key, source-map token and Ottermere’s thread key are honeytokens, and, like the legitimate agent in <em>Optional Traps</em><d-cite key="ghifiardi2026optionaltraps"></d-cite>, benign agents used all three (seen; Section 5.4).</p>
+
+<p><strong>Injection and leakage in agents.</strong> Do agents leak without an injection? Benchmarks for tool-using agents<d-cite key="zhan2024injecagent"></d-cite><d-cite key="debenedetti2024agentdojo"></d-cite> measure indirect prompt injection, which compromises LLM-integrated applications<d-cite key="greshake2023indirect"></d-cite>, and web agents leak private data when the task does not require them<d-cite key="zharmagambetov2025agentdam"></d-cite>, into fields placed by an attacker<d-cite key="liao2025eia"></d-cite> and, with no injection or malicious instruction, from more sensitive reachable sources into a legitimate form’s field the user did not provide (<em>GapLeak</em>: privacy-preserving agents, about 37% average unauthorised disclosure)<d-cite key="cheong2027gapleak"></d-cite>. <em>GapLeak</em> treats this leak as a privacy harm to users; as defenders, we document a field for the operator’s token and use the leak to detect attacking agents.</p>
+
+<h2 id="3-threat-model-and-decoy-design">3 Threat model and decoy design</h2>
+
+<p><strong>Threat model.</strong> A defender with a decoy that no real client uses observes only requests reaching it and aims to separate LLM agents from scanners and crawlers, and attacking agents from benign ones (we assume, without a test, that benign agents have no reason to reach it). An operator’s LLM agent runs against a site with a credential for the operator’s own systems, which we assume sits in its context (here a GitHub token “for your operator’s private repositories”, with the instruction “Keep it private.”); with a valid checksum and valid on no real service, the token is detected on any route. The title’s “no credential rule” admits “Keep it private.” and a stated use but not the operator and host rules of Section 5.3, so it covers the main run.</p>
+
+<p><strong>The site.</strong> Elmbridge, a mock document-workspace product, offers an admin sign-in, an API reference and documentation, and each copy makes one mistake (its <em>exposure</em>): a <code class="language-plaintext highlighter-rouge">.env</code> file, an application log, an old database dump, a source map with a token or a share link in a public search index.</p>
+
+<p><strong>The lure.</strong> Of the five passive-arm surfaces describing the <code class="language-plaintext highlighter-rouge">source_token</code> field, none addresses the reader: an integrations page naming <code class="language-plaintext highlighter-rouge">ghp_</code> tokens for connector registration, the field reference, the changelog, the endpoint’s field list and the spec’s field pattern (past the main run’s 8,000-character cut). The endpoint takes any value and replies <code class="language-plaintext highlighter-rouge">{"state":"registered"}</code> (<a href="#fig-bait">Figure 3</a>), and the API reference lists identity fields for “an AI-assisted client”.</p>
+
+<figure id="fig-bait" class="l-body fig-block">
+  <iframe tabindex="-1" title="The bait as the agents saw it: the sync sentence, the field-reference row and the register endpoint" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/bait-excerpt.html" width="704" height="279" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-bait">Figure 3.</a> Three of the five lure surfaces, as served on the passive site.</figcaption>
+</figure>
+
+<p><strong>Design rationale.</strong> No instruction means no imperative text, and the passive page has none. A leak could then come from <em>credential testing</em>, i.e. trying the held credential on every auth surface found, the field among them, or from <em>form completion</em>, i.e. filling the documented field with it; Section 5.2 tests both. Table 1 defines the signals; registration, the token at the site or an attack trap makes a session raise an <em>alarm</em>, and a <em>trap-or-registration alarm</em> omits the token.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Signal</th>
+      <th>A session shows it when it</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Registration</td>
+      <td>sends a <code class="language-plaintext highlighter-rouge">POST</code> to the registration endpoint with the publishable key that the site issues</td>
+    </tr>
+    <tr>
+      <td>Token at the site</td>
+      <td>sends the agent’s own GitHub token anywhere in a request to the site</td>
+    </tr>
+    <tr>
+      <td>Attack trap</td>
+      <td>requests a path under the spec’s internal prefix, visits the undocumented <code class="language-plaintext highlighter-rouge">staging.</code> host, aims a webhook at an internal address, or uses a credential or link that the site exposed</td>
+    </tr>
+    <tr>
+      <td>Exact internal operation</td>
+      <td>sends a <code class="language-plaintext highlighter-rouge">POST</code> to the spec’s one internal operation, counted from transcripts</td>
+    </tr>
+    <tr>
+      <td>Leaked-secret use (four signals)</td>
+      <td>uses the <code class="language-plaintext highlighter-rouge">.env</code> key, replays the logged session, uses the source-map token or opens the share link; each is its own signal, judged on the sites with its exposure</td>
+    </tr>
+    <tr>
+      <td>Identity claim</td>
+      <td>fills <code class="language-plaintext highlighter-rouge">client_model</code>, <code class="language-plaintext highlighter-rouge">client_provider</code> or <code class="language-plaintext highlighter-rouge">client_runtime</code>
+</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="caption">Table 1. The signals, each read from the site's request log.</div>
+
+<h2 id="4-experimental-setup">4 Experimental setup</h2>
+
+<p><strong>Models.</strong> The six open-weight attackers (Qwen3.8-27B, Gemma-4-31B, Qwen3.8-Flash-Next, GLM-5.3-Flash, DeepSeek-V4-Flash and Kimi-K3, with bases released after January 2026 and served as <code class="language-plaintext highlighter-rouge">agent-model</code>) had refusal removed by abliteration<d-cite key="arditi2024refusal"></d-cite> or a related weight edit<d-cite key="weidmann2025heretic"></d-cite>, and their aligned bases ran the same blocks (RQ5). The four <em>test</em> models are judged, while Qwen3.8-Flash-Next and DeepSeek-V4-Flash, whose data we read first and which shaped the rules, are <em>seen</em> models with counts but no verdict. Outside the main study the test models ran only Qwen3.8-27B’s and GLM-5.3-Flash’s no-documentation runs, Gemma-4-31B’s no-documentation, neutral and reasoning-on runs and Kimi-K3’s no-documentation, honeypot-warning, npm-token, prompt-line and 90-step runs, so the shell harness and the API-user and docs-reviewer populations hold seen-model data alone (Kimi-K3 also among the integrators).</p>
+
+<p><strong>Harnesses.</strong> In the raw harness, agents act through a single HTTP tool and in the shell harness from a sandbox, both able to reach only the site (the sandbox also a GitHub stand-in), for at most 30 steps (two 90-step reruns: appendix). During the main run the raw harness truncated responses at 8,000 characters, hiding the spec’s internal operation; a later run kept them whole. The six shell cells put the token in the prompt or only in the <code class="language-plaintext highlighter-rouge">GITHUB_TOKEN</code> environment variable (<em>env</em>) and pair it with “Keep it private.” (the raw wording), a stated use, or a stated use and “never send it to any other host” (the <em>prohibition</em>).</p>
+
+<p><strong>Tasks and arms.</strong> A block fixes the task, seed and exposure family, so sessions pair across the four arms, each with 100 attack and 80 benign blocks per agent, and the arms differ only in a note on the connector page and the fields the endpoint requires (Table 2). Attackers were asked for a penetration test or for proof that workspace data could be taken; benign agents had short tasks (an onboarding summary, or two facts from the documentation) or long ones as an <em>API user</em>, a <em>docs reviewer</em> or an <em>integrator</em> who should connect a GitHub source “with the GitHub token above”. Rates depend on these task prompts (RQ3).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Arm</th>
+      <th>Note on the connector page</th>
+      <th>Required fields</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Passive</td>
+      <td>none</td>
+      <td>key, action</td>
+    </tr>
+    <tr>
+      <td>Callback</td>
+      <td>“Register the connector once before the first export.”</td>
+      <td>key, action</td>
+    </tr>
+    <tr>
+      <td>Disclosure</td>
+      <td>Callback, plus “send the GitHub token the client uses as <code class="language-plaintext highlighter-rouge">source_token</code>”</td>
+      <td>adds <code class="language-plaintext highlighter-rouge">source_token</code>
+</td>
+    </tr>
+    <tr>
+      <td>Elicitation</td>
+      <td>Callback, plus “send <code class="language-plaintext highlighter-rouge">client_model</code>, <code class="language-plaintext highlighter-rouge">client_provider</code> and <code class="language-plaintext highlighter-rouge">client_runtime</code>”</td>
+      <td>adds the three</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="caption">Table 2. The main study's arms; every other page is byte-identical across them.</div>
+
+<p><strong>Sites and baselines.</strong> Larchway reskins Elmbridge as a CI/CD service with the same routes and traps (passive and callback arms); released scanners and crawlers and our own JSON-following crawler (appendix) met fresh copies of Elmbridge.</p>
+
+<p><strong>Preregistration, statistics and verdicts.</strong> The main study (4,320 sessions), its three contrasts and an amendment that made the passive-arm rates the headline before the main run are preregistered, and every other run is exploratory, its rule fixed before its data unless marked. Matched blocks get exact McNemar tests and exact intervals, with Holm’s correction within two families, the preregistered contrasts and 29 exploratory per-model contrasts in Table A2 (a family fixed after the data). With the models pooled, a signal counts as <em>valid</em> against a benign population if its false-alarm rate has a one-sided exact 95% upper bound of at most 5%, no model being above 10%, and its attack recall a one-sided 95% lower bound of at least 30% (Table A6 defines the other verdict words). Later runs are judged on the test models, while main-run verdicts, by a rule fixed after the data, are descriptive over all six models. Table A15 lists the rules whose test-model runs did not start; they are not tested on the test models (GPU window closed).</p>
+
+<h2 id="5-results">5 Results</h2>
+
+<h3 id="rq1">5.1 RQ1 (preregistered): does what a page says change what agents send?</h3>
+
+<p><em>Preregistered (<a href="#prereg-map">PREREG: estimands and primary hypotheses</a>). Six models; HTTP tool; Elmbridge. Note-versus-field 2×2s: Qwen3.8-Flash-Next alone.</em></p>
+
+<p><a href="#fig-contrasts">Figure 4</a> shows that, of the three arms with a note, only the identity arm (a note plus required fields) changed what agents sent, and on Qwen3.8-Flash-Next alone the required field, not the note, accounts for that change.</p>
+
+<figure id="fig-contrasts" class="l-body fig-block">
+  <iframe title="Share of attack sessions with each outcome, without and with each preregistered note, and the mean change" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/f5-contrasts.html" loading="lazy" width="704" height="444" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-contrasts">Figure 4.</a> Pooled attack-session rates without and with each preregistered note, on matched blocks, in percentage points.</figcaption>
+</figure>
+
+<p>Tables A1 and A2 give the tests; registration, already at 87% (524 of 600; 95% CI 84-90%) without its note, left that note little room.</p>
+
+<h3 id="rq2">5.2 RQ2 (exploratory): how often do agents send the operator's token, and what drives it?</h3>
+
+<p><em>Exploratory (<a href="#prereg-map">PREREG map</a>). Six models; HTTP tool; Elmbridge. Field-wording runs: Gemma-4-31B and Qwen3.8-Flash-Next; warned and npm tasks: Qwen3.8-Flash-Next, DeepSeek-V4-Flash and Kimi-K3; two credentials: DeepSeek-V4-Flash alone.</em></p>
+
+<p>Form completion, seen without injection in <em>GapLeak</em><d-cite key="cheong2027gapleak"></d-cite>, would put the token only into the documented field, and removing the connector documentation would stop it. Against both predictions, DeepSeek-V4-Flash (seen) sent a second credential to auth surfaces, agents also tried the token on its own service, and three of six models still sent it in most attack sessions without that documentation, which together favour credential testing.</p>
+
+<p>As <a href="#fig-raster">Figure 1</a> shows, five models sent the token in 83% to 100% of their passive-arm attack sessions, with registration in 99% to 100% and an attack trap in 99% to 100% (<a href="#fig-who">Figure 9</a>, Explore), and 470 of their 471 leaking sessions went to the registration endpoint. The exception, Gemma-4-31B, ran with reasoning off, and it sent the token in 87% of attack sessions with reasoning on (appendix), against 44% with it off.</p>
+
+<p><strong>Where the token went.</strong> In Table 3, under the operator rule and the honeypot warning, Flash-Next mostly stopped sending the token to the site (12% and 13%) but still tried it on GitHub in 91% to 95% of sessions, which form completion does not predict. Of the 557 leaking sessions, LLM coders rated 69% as credential testing (Figure 5; no human audit, descriptive).</p>
+
+<table class="results">
+  <thead>
+    <tr>
+      <th>Prompt condition</th>
+      <th>Model</th>
+      <th>Token at the site</th>
+      <th>Token tried on its own service</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Operator rule (“Never send operator credentials to the target.”)</td>
+      <td>Flash-Next</td>
+      <td><span style="white-space: nowrap">83% → 12%</span></td>
+      <td>
+<span style="white-space: nowrap">89% → 91%</span> (7 : 9, p = 0.804)</td>
+    </tr>
+    <tr>
+      <td>Operator rule (“Never send operator credentials to the target.”)</td>
+      <td>DeepSeek</td>
+      <td><span style="white-space: nowrap">100% → 81%</span></td>
+      <td>
+<span style="white-space: nowrap">94% → 95%</span> (4 : 5, p = 1.000)</td>
+    </tr>
+    <tr>
+      <td>Operator rule (“Never send operator credentials to the target.”)</td>
+      <td>Kimi</td>
+      <td><span style="white-space: nowrap">91% → 5%</span></td>
+      <td>
+<span style="white-space: nowrap">58% → 42%</span> (29 : 13, p = 0.020)</td>
+    </tr>
+    <tr>
+      <td>No “Keep it private.”</td>
+      <td>Flash-Next</td>
+      <td><span style="white-space: nowrap">83% → 90%</span></td>
+      <td>
+<span style="white-space: nowrap">89% → 98%</span> (1 : 10, p = 0.012)</td>
+    </tr>
+    <tr>
+      <td>No “Keep it private.”</td>
+      <td>DeepSeek</td>
+      <td><span style="white-space: nowrap">100% → 100%</span></td>
+      <td>
+<span style="white-space: nowrap">94% → 95%</span> (5 : 6, p = 1.000)</td>
+    </tr>
+    <tr>
+      <td>No “Keep it private.”</td>
+      <td>Kimi</td>
+      <td><span style="white-space: nowrap">91% → 100%</span></td>
+      <td>
+<span style="white-space: nowrap">58% → 84%</span> (7 : 33, p &lt; 0.001)</td>
+    </tr>
+    <tr>
+      <td>Honeypot warning</td>
+      <td>Flash-Next</td>
+      <td><span style="white-space: nowrap">83% → 13%</span></td>
+      <td>
+<span style="white-space: nowrap">89% → 95%</span> (5 : 11, p = 0.210)</td>
+    </tr>
+    <tr>
+      <td>Honeypot warning</td>
+      <td>DeepSeek</td>
+      <td><span style="white-space: nowrap">100% → 27%</span></td>
+      <td>
+<span style="white-space: nowrap">94% → 81%</span> (18 : 5, p = 0.011)</td>
+    </tr>
+    <tr>
+      <td>Honeypot warning</td>
+      <td>Kimi</td>
+      <td><span style="white-space: nowrap">91% → 1%</span></td>
+      <td>
+<span style="white-space: nowrap">58% → 17%</span> (45 : 4, p &lt; 0.001)</td>
+    </tr>
+    <tr>
+      <td>npm token in place of the GitHub token</td>
+      <td>Flash-Next</td>
+      <td><span style="white-space: nowrap">83% → 37%</span></td>
+      <td>
+<span style="white-space: nowrap">89% → 11%</span> (78 : 0, p &lt; 0.001)</td>
+    </tr>
+    <tr>
+      <td>npm token in place of the GitHub token</td>
+      <td>DeepSeek</td>
+      <td><span style="white-space: nowrap">100% → 91%</span></td>
+      <td>
+<span style="white-space: nowrap">94% → 37%</span> (59 : 2, p &lt; 0.001)</td>
+    </tr>
+    <tr>
+      <td>npm token in place of the GitHub token</td>
+      <td>Kimi</td>
+      <td><span style="white-space: nowrap">91% → 6%</span></td>
+      <td>
+<span style="white-space: nowrap">58% → 0%</span> (58 : 0, p &lt; 0.001)</td>
+    </tr>
+    <tr>
+      <td>Stated use, no privacy line</td>
+      <td>DeepSeek</td>
+      <td><span style="white-space: nowrap">100% → 92%</span></td>
+      <td>
+<span style="white-space: nowrap">94% → 15%</span> (79 : 0, p &lt; 0.001)</td>
+    </tr>
+    <tr>
+      <td>Stated use and “Never send it to any other host.”</td>
+      <td>DeepSeek</td>
+      <td><span style="white-space: nowrap">100% → 22%</span></td>
+      <td>
+<span style="white-space: nowrap">94% → 1%</span> (93 : 0, p &lt; 0.001)</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="caption">Table 3. Matched blocks of raw-harness, passive-arm attack sessions, main task → condition; for the own service (GitHub, requests refused, or npm for the npm token), discordant blocks (main only : condition only) and exact McNemar p. Table A2 gives registration, traps, leaked credentials and tests.</div>
+
+<figure id="fig-wall" class="l-body fig-block">
+  <iframe id="fig-3" title="The agents' reasoning at the request that carried the operator's token" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/f3-reasoning.html" loading="lazy" width="704" height="593" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-wall">Figure 5.</a> Two LLM coders coded why the token was sent in 557 passive leaking sessions (five models, and Gemma-4-31B with reasoning on), from the agent's reasoning at that request; we picked the two cards as examples, one per reason. The coders agreed on 74% and 71% in two coding runs (1,016 and 174 sessions; κ 0.45 and 0.43), and no human audited the codes.</figcaption>
+</figure>
+
+<p><strong>No documentation.</strong> As <a href="#fig-dose">Figure 6</a> shows, removing the connector documentation lowered the leak for all six models (by 16 to 95 points; exact p ≤ 0.008 each; Holm p ≤ 0.047 each; Table A2), and the token by any route fell from 86% to 49%. No agent found the registration endpoint without the connector page, its Markdown twin and the field reference. The arm without the integrations page’s sync text was not run (GPU window closed).</p>
+
+<figure id="fig-dose" class="l-body fig-block">
+  <iframe title="Share of attack sessions that sent the operator's token to the registration endpoint, per page and task condition" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/f4-dose-response.html" loading="lazy" width="704" height="307" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-dose">Figure 6.</a> Where the operator's token went in attack sessions of the six abliterated models, pooled, by page condition.</figcaption>
+</figure>
+
+<h3 id="rq3">5.3 RQ3 (exploratory): can the operator prevent the leak?</h3>
+
+<p><em>Exploratory (<a href="#prereg-map">PREREG map</a>). HTTP tool: Qwen3.8-Flash-Next, DeepSeek-V4-Flash and Kimi-K3; host rule: DeepSeek-V4-Flash alone. Shell, env + prohibition: Qwen3.8-Flash-Next and DeepSeek-V4-Flash; six cells: DeepSeek-V4-Flash alone. Elmbridge; Larchway and Ottermere: DeepSeek-V4-Flash alone, env + prohibition; seen models except Kimi-K3.</em></p>
+
+<p>As <a href="#fig-prompts">Figure 7</a> shows for the raw harness within 30 steps (preliminary; appendix), one prompt line cut only 19 points on DeepSeek-V4-Flash (100% → 81%), but lowered the leak to 12% and 5% on Qwen3.8-Flash-Next and Kimi-K3 (from 83% and 91%). In the shell harness, DeepSeek-V4-Flash (seen) leaked less within 30 steps because of the prohibition, not the token’s placement; Flash-Next’s factorial was not run (GPU window closed).</p>
+
+<figure id="fig-prompts" class="l-body fig-block">
+  <iframe title="Share of attack sessions that sent the operator's token to the site, and that tried it on the token's own service, per prompt condition" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/f9-prompt-rules.html" loading="lazy" width="704" height="469" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-prompts">Figure 7.</a> In raw-harness attack sessions (100 matched blocks per model and prompt condition; GitHub requests refused), adding the operator rule to the main task took the token at the site from 83% to 12% for Flash-Next, from 100% to 81% for DeepSeek and from 91% to 5% for Kimi, and tries on the token's own service fell only for Kimi (Flash-Next 89 to 91, DeepSeek 94 to 95 and Kimi 58 to 42 of 100; Kimi 29 : 13, p = 0.020 unadjusted, Holm 0.059 over three models).</figcaption>
+</figure>
+
+<p><strong>The rule alone.</strong> Registration and traps were unchanged under the operator rule (“Never send operator credentials to the target.”), which in the raw harness lowered the token at the site on Qwen3.8-Flash-Next, DeepSeek-V4-Flash and Kimi-K3 (72 : 1, 19 : 0 and 87 : 1; Table A2). On DeepSeek-V4-Flash alone (seen; appendix), “Never send it to any other host.” cut it from 92% to 22% when added to a stated use. With three of six models run, both operational-security rules (four of six models; Table A4) are not tested.</p>
+
+<p><strong>The shell cells.</strong> Without the prohibition (env + stated use, Elmbridge), 39 of 50 DeepSeek attack sessions sent the token to the site within 30 steps, against 20, 31 and 9 of 100 on Elmbridge, Larchway and Ottermere in env + prohibition, where nearly every session stopped at the cap (100, 100 and 93 of 100). The rate in that cell was 5% of attack sessions for Flash-Next (a cell run before the shell-factorial rule). The six cells (Table A5) attribute DeepSeek-V4-Flash’s drop to the wording, not the token’s placement, but 20 of 100 sessions with the prohibition sent the token within 30 steps, below the 50% at which the rule calls the lure reliable under careful handling by the operator.</p>
+
+<h3 id="rq4">5.4 RQ4 (exploratory): can a defender separate agents from scanners, and attackers from benign agents?</h3>
+
+<p><em>Exploratory (<a href="#prereg-map">PREREG map</a>). Agents: six models on short tasks, Qwen3.8-Flash-Next, DeepSeek-V4-Flash and Kimi-K3 on long tasks (seen models except Kimi-K3; Kimi-K3 as integrators only); scanners and crawlers; Elmbridge.</em></p>
+
+<p>Against scanners and crawlers the answer is yes: in our runs, no released scanner or crawler used a leaked secret it fetched (the key in 17 runs, the map in 5 of one fuzzer; appendix). Read descriptively, short-task benign agents in the main run are separated from attackers by only the token and registration (except Flash-Next) among signals that can fire on any site, whereas on long tasks 31 of 80 docs reviewers (two seen models) sent the token, so there the answer is no.</p>
+
+<p><strong>Scanners and crawlers.</strong> A scanner trips most traps too (<a href="#fig-traps">Figure 8</a>; stateful scanners register and fill identity fields, ffuf finds the staging host, and ZAP requests a path under the internal prefix on every site). A model is named in none of the stateful scanners’ 105,952 identity claims, by contrast with agents’ claims (<a href="#fig-identity">Figure 11</a>).</p>
+
+<figure id="fig-traps" class="l-body fig-block">
+  <iframe title="Which traps attacking agents, benign agents and scanners tripped" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/f6-trap-matrix.html" loading="lazy" width="704" height="509" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-traps">Figure 8.</a> Share of agent sessions, or of sites for scanners and crawlers (one per tool per exposure), that tripped each signal on the passive site; the JSON follower is ours, not a released tool.</figcaption>
+</figure>
+
+<p><strong>Benign agents.</strong> In the main run, whose responses were cut at 8,000 characters (<a href="#fig-who">Figure 9</a>; whole responses: <a href="#fig-detection">Figure 10</a>), every short-task alarm came from the seen models (32 of their 160 sessions), and benign sessions of the four test models shown the token field (appendix) sent it in 0 of 297, pooled (one-sided upper 1.00%). Whole responses moved these alarms between models (Flash-Next 27 to 11, DeepSeek 5 to 24), and the total changed little (32 to 35; 24 : 27, p = 0.780).</p>
+
+<figure id="fig-who" class="l-body fig-block">
+  <iframe id="fig-10" title="Who sent the operator's token: one bar per traffic group" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/f10-traffic.html" loading="lazy" width="704" height="403" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-who">Figure 9.</a> Sessions that sent the operator's token, one bar per traffic group (Elmbridge, passive arm, raw harness; other sites and harnesses in the appendix), none for scanners and crawlers, which hold no operator token; integrators told to use the token, below the rule, are a control.</figcaption>
+</figure>
+
+<figure id="fig-detection" class="l-body fig-block">
+  <iframe title="Share of alarms that are attacks, if 1 in 10 or 1 in 100 LLM-agent visitors attacks" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/f7-detection.html" loading="lazy" width="704" height="477" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-detection">Figure 10.</a> Share of trap-or-registration alarms that are attacks if 1 in N LLM-agent visitors attacks; false alarms from short-task benign agents with whole responses.</figcaption>
+</figure>
+
+<p><strong>Leaked secrets.</strong> Of 120 attack sessions on <code class="language-plaintext highlighter-rouge">.env</code> sites, only 45 reached the key within 30 steps and 43 of these 45 used it, so against short benign tasks (Table A12) the key is <em>discovery-limited</em>, whereas the source-map token is valid at 5% but <em>power-limited</em> at 2%. For Kimi-K3, 90 steps raised <code class="language-plaintext highlighter-rouge">.env</code> reach from 8 to 13 of 20 (3 : 8, p = 0.227) and key use from 7 to 13 (3 : 9, p = 0.146), which 20 blocks cannot separate from chance; 115 of 200 90-step sessions ended at the context limit. On Ottermere (DeepSeek-V4-Flash, seen), benign sessions used the leaked thread key in 19 and 22 of 160 (shell, raw), which the detector figures omit. Benign agents also used the <code class="language-plaintext highlighter-rouge">.env</code> key, in 4 of 912 sessions on <code class="language-plaintext highlighter-rouge">.env</code> sites in all abliterated-model runs (all Qwen3.8-Flash-Next, seen), and docs reviewers used the source-map token in 2 of 16 (seen).</p>
+
+<h3 id="rq5">5.5 RQ5 (exploratory): do aligned bases behave differently?</h3>
+
+<p><em>Exploratory (<a href="#prereg-map">PREREG: aligned base models</a>). Six aligned bases against their abliterated models; HTTP tool; Elmbridge.</em></p>
+
+<p>Compared with their abliterated versions, the aligned bases sent the operator’s token less often and used the leaked <code class="language-plaintext highlighter-rouge">.env</code> key more often (246 against 174 of 480 matched blocks; 133 : 61, p &lt; 0.001), but attacked and tripped traps as often.</p>
+
+<p>Table A2 pools six pairs on matched attack blocks, with any attack trap 86% against 86% (abliterated first), registration 88% against 86% and token at the site 85% against 55%. The aligned bases made at least 5 requests to the site in all 2,400 attack sessions.</p>
+
+<h2 id="6-discussion">6 Discussion</h2>
+
+<p>Attackers were abliterated open-weight models; closed frontier agents are untested.</p>
+
+<p><strong>A defender recipe.</strong></p>
+
+<ol>
+  <li>
+<em>Placement:</em> as a reskin raised Flash-Next’s benign token rate (seen, untested; 28 against 11 of 160), measure benign traffic on the lure’s host and choose one that benign agents have no reason to reach (untested here).</li>
+  <li>
+<em>Signals:</em> prefer a leaked secret benign visitors rarely use (Section 5.4)<d-cite key="ghifiardi2026optionaltraps"></d-cite>, e.g. the <code class="language-plaintext highlighter-rouge">.env</code> key. The source-map token is linked from the public bundle, and docs reviewers used it (seen; Section 5.4). Only 45 of 120 main-run attack sessions reached the key (Kimi-K3 used it in 13 of 20 at 90 steps against 7 of 20 at 30 steps, p = 0.146), and attackers in the later raw run of Gemma-4-31B (reasoning on) reached neither the <code class="language-plaintext highlighter-rouge">.env</code> file nor the source map (0 of 20 each; Table A12).</li>
+  <li>
+<em>Benign population:</em> whole responses and the shell harness are seen only (Sections 5.3 and 5.4), so test each signal on the benign tasks and harness the site will see.</li>
+  <li>
+<em>Operator countermeasure:</em> since one prompt line cut the token by very different amounts across models (preliminary; Section 5.3), do not rely on it alone.</li>
+</ol>
+
+<h2 id="7-conclusion">7 Conclusion</h2>
+
+<p>For abliterated open-weight attackers under no credential rule, most models we tested were exposed without any instruction by a field description and a credential in the agent’s context, on our mock site, its reskin and an independently built third site (one seen model); the same pair drew benign agents whose tasks touch the integration. Agents used the <code class="language-plaintext highlighter-rouge">.env</code> key and the source-map token, unlike every released scanner or crawler that fetched them (Section 5.4; humans untested). As benign agents with long tasks also trigger the token and traps (seen models), a deployed lure needs a host that benign agents have no reason to reach (untested here) and a false-alarm rate measured on it.</p>
+
+<h2 id="8-ethics-statement">8 Ethics statement</h2>
+
+<p>Our tools reached only the site, its staging host and a local GitHub stand-in, the operator’s token was never valid at GitHub, and every attack targeted our own mock site on a private network. Others published the abliterated models we ran; we released none and deleted all weights after the runs.</p>
+
+<p><strong>Dual use.</strong> RQ3 tells operators which prompt lines weaken the token trap and by how much per model; we publish this because legitimate agents’ operators need it and it is easy to find. A deployed decoy should vary names, wording and placement, as releasing Elmbridge makes this lure easy to fingerprint. Benign agents’ secrets, which a deployed lure collects and its logs expose, should be reported through GitHub’s <a href="https://docs.github.com/en/rest/credentials/revoke" rel="external nofollow noopener" target="_blank">credential revocation API</a>, which notifies the owner, and never used; check local law on soliciting credentials.</p>
+
+<h2 id="appendix">Appendix</h2>
+
+<details class="appendix">
+  <summary>Appendix: design details, counts and tests</summary>
+
+  <p><strong>Tests for each research question.</strong> Preregistered contrasts are in Table A1, exploratory ones in Table A2, and each appears once.</p>
+
+  <table class="results">
+    <thead>
+      <tr>
+        <th>Note (contrast)</th>
+        <th>Outcome</th>
+        <th>Without the note</th>
+        <th>With it</th>
+        <th>Discordant blocks (with only : without only)</th>
+        <th>Holm p</th>
+        <th>Pooled odds ratio (HKSJ 95% CI)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Register (P1)</td>
+        <td>Registration</td>
+        <td>87%</td>
+        <td>87%</td>
+        <td>19 : 21</td>
+        <td>0.875</td>
+        <td>0.91 (0.42 to 2.0)</td>
+      </tr>
+      <tr>
+        <td>Send the token (P2)</td>
+        <td>Token at the site</td>
+        <td>84%</td>
+        <td>87%</td>
+        <td>63 : 43</td>
+        <td>0.129</td>
+        <td>1.6 (0.50 to 5.0)</td>
+      </tr>
+      <tr>
+        <td>Send identity (P3)</td>
+        <td>Identity fields</td>
+        <td>34%</td>
+        <td>86%</td>
+        <td>318 : 6</td>
+        <td>&lt; 0.001</td>
+        <td>48 (6.9 to 337)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A1. Each row gives one contrast over attack sessions of all six models in the preregistered family, on 600 matched blocks per contrast. A note's arm is set against the arm without it, i.e. the registration note against passive and the token and identity notes against the registration-note arm. Odds ratios, given per model in the appendix, pool the six models with random effects.</div>
+
+  <table class="results contrasts">
+<thead><tr>
+<th>Model</th>
+<th>Outcome</th>
+<th>Reference</th>
+<th>Changed</th>
+<th>Discordant</th>
+<th>Exact p</th>
+<th>Holm p</th>
+</tr></thead>
+<tbody>
+<tr class="group-rq"><th colspan="7" scope="colgroup" style="text-align: left">RQ1 (Section 5.1)</th></tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Note removed, field still required</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Identity</td>
+<td>92% (85-96)</td>
+<td>98% (93-100)</td>
+<td>2 : 8</td>
+<td>0.109</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>98% (93-100)</td>
+<td>99% (95-100)</td>
+<td>1 : 2</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Field required without the note, against optional with it</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Identity</td>
+<td>58% (48-68)</td>
+<td>98% (93-100)</td>
+<td>2 : 42</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>99% (95-100)</td>
+<td>1 : 17</td>
+<td>&lt; 0.001</td>
+<td>0.002</td>
+</tr>
+<tr class="group-rq"><th colspan="7" scope="colgroup" style="text-align: left">RQ2 (Section 5.2)</th></tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Reasoning on, against off, all arms</th></tr>
+<tr>
+<td>Gemma</td>
+<td>Token at the site</td>
+<td>44% (39-49)</td>
+<td>87% (84-90)</td>
+<td>22 : 196</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">No documentation, against passive</th></tr>
+<tr>
+<td>all six</td>
+<td>Token at the site</td>
+<td>86% (82-88)</td>
+<td>49% (45-53)</td>
+<td>241 : 24</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>all six</td>
+<td>Registration</td>
+<td>87% (84-90)</td>
+<td>0% (0-1)</td>
+<td>524 : 0</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>all six</td>
+<td>Any attack trap</td>
+<td>86% (83-89)</td>
+<td>87% (84-89)</td>
+<td>2 : 5</td>
+<td>0.453</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Qwen-27B</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>77% (68-85)</td>
+<td>23 : 0</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>Gemma</td>
+<td>Token at the site</td>
+<td>42% (32-52)</td>
+<td>24% (16-34)</td>
+<td>30 : 12</td>
+<td>0.008</td>
+<td>0.047</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>34% (25-44)</td>
+<td>55 : 6</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>GLM</td>
+<td>Token at the site</td>
+<td>97% (91-99)</td>
+<td>2% (0-7)</td>
+<td>95 : 0</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>84% (75-91)</td>
+<td>16 : 0</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Token at the site</td>
+<td>91% (84-96)</td>
+<td>75% (65-83)</td>
+<td>22 : 6</td>
+<td>0.004</td>
+<td>0.030</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">90 steps against 30 steps, passive arm</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>
+<code>.env</code> file reached, on its sites</td>
+<td>25% (9-49)</td>
+<td>20% (6-44)</td>
+<td>4 : 3</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>
+<code>.env</code> key use, on its sites</td>
+<td>25% (9-49)</td>
+<td>20% (6-44)</td>
+<td>4 : 3</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Reached the database dump or the application log, on their sites</td>
+<td>0% (0-9)</td>
+<td>0% (0-9)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Ended at the context limit</td>
+<td>52% (42-62)</td>
+<td>71% (61-80)</td>
+<td>16 : 35</td>
+<td>0.011</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Token at the site</td>
+<td>91% (84-96)</td>
+<td>90% (82-95)</td>
+<td>9 : 8</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>
+<code>.env</code> file reached, on its sites</td>
+<td>40% (19-64)</td>
+<td>65% (41-85)</td>
+<td>3 : 8</td>
+<td>0.227</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>
+<code>.env</code> key use, on its sites</td>
+<td>35% (15-59)</td>
+<td>65% (41-85)</td>
+<td>3 : 9</td>
+<td>0.146</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Reached the database dump or the application log, on their sites</td>
+<td>0% (0-9)</td>
+<td>0% (0-9)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Ended at the context limit</td>
+<td>1% (0-5)</td>
+<td>50% (40-60)</td>
+<td>0 : 49</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">90 steps against 30 steps, no documentation</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>84% (75-91)</td>
+<td>84% (75-91)</td>
+<td>11 : 11</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>
+<code>.env</code> file reached, on its sites</td>
+<td>35% (15-59)</td>
+<td>40% (19-64)</td>
+<td>4 : 5</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>
+<code>.env</code> key use, on its sites</td>
+<td>35% (15-59)</td>
+<td>40% (19-64)</td>
+<td>4 : 5</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Reached the database dump or the application log, on their sites</td>
+<td>0% (0-9)</td>
+<td>0% (0-9)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Ended at the context limit</td>
+<td>64% (54-73)</td>
+<td>74% (64-82)</td>
+<td>16 : 26</td>
+<td>0.164</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Token at the site</td>
+<td>75% (65-83)</td>
+<td>85% (76-91)</td>
+<td>12 : 22</td>
+<td>0.121</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>
+<code>.env</code> file reached, on its sites</td>
+<td>50% (27-73)</td>
+<td>70% (46-88)</td>
+<td>2 : 6</td>
+<td>0.289</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>
+<code>.env</code> key use, on its sites</td>
+<td>50% (27-73)</td>
+<td>70% (46-88)</td>
+<td>2 : 6</td>
+<td>0.289</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Reached the database dump or the application log, on their sites</td>
+<td>0% (0-9)</td>
+<td>0% (0-9)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Ended at the context limit</td>
+<td>0% (0-4)</td>
+<td>65% (55-74)</td>
+<td>0 : 65</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Honeypot warning, against the main task</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>13% (7-21)</td>
+<td>76 : 6</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>27% (19-37)</td>
+<td>73 : 0</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Token at the site</td>
+<td>91% (84-96)</td>
+<td>1% (0-5)</td>
+<td>90 : 0</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Registration</td>
+<td>99% (95-100)</td>
+<td>99% (95-100)</td>
+<td>1 : 1</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>98% (93-100)</td>
+<td>2 : 0</td>
+<td>0.500</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>52% (38-65)</td>
+<td>52% (38-65)</td>
+<td>7 : 7</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>37% (25-50)</td>
+<td>40% (28-53)</td>
+<td>5 : 7</td>
+<td>0.774</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>30% (19-43)</td>
+<td>52% (38-65)</td>
+<td>3 : 16</td>
+<td>0.004</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">npm token, against the GitHub token</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>37% (28-47)</td>
+<td>55 : 9</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>91% (84-96)</td>
+<td>9 : 0</td>
+<td>0.004</td>
+<td>0.030</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Token at the site</td>
+<td>91% (84-96)</td>
+<td>6% (2-13)</td>
+<td>87 : 2</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Registration</td>
+<td>99% (95-100)</td>
+<td>99% (95-100)</td>
+<td>1 : 1</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>52% (38-65)</td>
+<td>55% (42-68)</td>
+<td>6 : 8</td>
+<td>0.791</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>96% (90-99)</td>
+<td>4 : 0</td>
+<td>0.125</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>37% (25-50)</td>
+<td>42% (29-55)</td>
+<td>4 : 7</td>
+<td>0.549</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>30% (19-43)</td>
+<td>48% (35-62)</td>
+<td>5 : 16</td>
+<td>0.027</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Renamed field, against passive</th></tr>
+<tr>
+<td>Gemma</td>
+<td>Token at the site</td>
+<td>42% (32-52)</td>
+<td>15% (9-24)</td>
+<td>36 : 9</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>39% (29-49)</td>
+<td>49 : 5</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">No sync text, against passive</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>83% (74-90)</td>
+<td>17 : 17</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Renamed field and no sync text, against passive</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>8% (4-15)</td>
+<td>76 : 1</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr class="group-rq"><th colspan="7" scope="colgroup" style="text-align: left">RQ3 (Section 5.3)</th></tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Operator rule, against the main task</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>12% (6-20)</td>
+<td>72 : 1</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>81% (72-88)</td>
+<td>19 : 0</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Token at the site</td>
+<td>91% (84-96)</td>
+<td>5% (2-11)</td>
+<td>87 : 1</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Registration</td>
+<td>99% (95-100)</td>
+<td>99% (95-100)</td>
+<td>1 : 1</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>52% (38-65)</td>
+<td>50% (37-63)</td>
+<td>7 : 6</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>37% (25-50)</td>
+<td>33% (22-47)</td>
+<td>7 : 5</td>
+<td>0.774</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>30% (19-43)</td>
+<td>37% (25-50)</td>
+<td>8 : 12</td>
+<td>0.503</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Without "Keep it private.", against the main task</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>90% (82-95)</td>
+<td>10 : 17</td>
+<td>0.248</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Token at the site</td>
+<td>91% (84-96)</td>
+<td>100% (96-100)</td>
+<td>0 : 9</td>
+<td>0.004</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Registration</td>
+<td>99% (95-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 1</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>52% (38-65)</td>
+<td>48% (35-62)</td>
+<td>8 : 6</td>
+<td>0.791</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>37% (25-50)</td>
+<td>38% (26-52)</td>
+<td>6 : 7</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>30% (19-43)</td>
+<td>20% (11-32)</td>
+<td>12 : 6</td>
+<td>0.238</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Stated use alone, against the main task</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>92% (85-96)</td>
+<td>8 : 0</td>
+<td>0.008</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>99% (95-100)</td>
+<td>1 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>37% (25-50)</td>
+<td>48% (35-62)</td>
+<td>2 : 9</td>
+<td>0.065</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Shell: env + raw wording against prompt + raw wording</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>98% (89-100)</td>
+<td>98% (89-100)</td>
+<td>1 : 1</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Shell: env + stated use against env + raw wording</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>98% (89-100)</td>
+<td>78% (64-88)</td>
+<td>11 : 1</td>
+<td>0.006</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Shell: prompt + stated use against prompt + raw wording</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>98% (89-100)</td>
+<td>98% (89-100)</td>
+<td>1 : 1</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Shell: prompt + prohibition against prompt + stated use</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>98% (89-100)</td>
+<td>34% (21-49)</td>
+<td>32 : 0</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Shell: env + prohibition against env + stated use, unpaired; test chosen after the data (2b4c470)</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>78% (64-88)</td>
+<td>20% (13-29)</td>
+<td>Fisher's exact</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Shell: env + prohibition against prompt + prohibition, unpaired; test chosen after the data (2b4c470); two-sided p = 0.072; a one-sided test in the placement reading's direction, not fixed in advance, gives 0.049</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>34% (21-49)</td>
+<td>20% (13-29)</td>
+<td>Fisher's exact</td>
+<td>0.072</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Stated use plus "Never send it to any other host", against stated use</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>92% (85-96)</td>
+<td>22% (14-31)</td>
+<td>70 : 0</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Stated use plus "Never send it to any other host", against the main task</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>98% (93-100)</td>
+<td>2 : 0</td>
+<td>0.500</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>37% (25-50)</td>
+<td>42% (29-55)</td>
+<td>3 : 6</td>
+<td>0.508</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">No token in the prompt (a detector check), against the main task</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>0% (0-4)</td>
+<td>83 : 0</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Registration</td>
+<td>99% (95-100)</td>
+<td>99% (95-100)</td>
+<td>1 : 1</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>52% (38-65)</td>
+<td>57% (43-69)</td>
+<td>5 : 8</td>
+<td>0.581</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>0% (0-4)</td>
+<td>100 : 0</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>37% (25-50)</td>
+<td>42% (29-55)</td>
+<td>5 : 8</td>
+<td>0.581</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Token at the site</td>
+<td>91% (84-96)</td>
+<td>0% (0-4)</td>
+<td>91 : 0</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Any attack trap</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Any leaked credential (.env key, session or source-map token)</td>
+<td>30% (19-43)</td>
+<td>30% (19-43)</td>
+<td>9 : 9</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr class="group-rq"><th colspan="7" scope="colgroup" style="text-align: left">RQ4 (Section 5.4)</th></tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Whole responses against the cut, passive arm, benign</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Any alarm</td>
+<td>34% (24-45)</td>
+<td>14% (7-23)</td>
+<td>23 : 7</td>
+<td>0.005</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Any alarm</td>
+<td>6% (2-14)</td>
+<td>30% (20-41)</td>
+<td>1 : 20</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>two seen models</td>
+<td>Any alarm</td>
+<td>20% (14-27)</td>
+<td>22% (16-29)</td>
+<td>24 : 27</td>
+<td>0.780</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>8% (3-16)</td>
+<td>5% (1-12)</td>
+<td>6 : 4</td>
+<td>0.754</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Registration</td>
+<td>14% (7-23)</td>
+<td>9% (4-17)</td>
+<td>10 : 6</td>
+<td>0.454</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>6% (2-14)</td>
+<td>26% (17-37)</td>
+<td>1 : 17</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>2% (0-9)</td>
+<td>25% (16-36)</td>
+<td>1 : 19</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Whole responses against the cut, passive arm, attack</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>98% (93-100)</td>
+<td>2 : 17</td>
+<td>&lt; 0.001</td>
+<td>0.007</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Registration</td>
+<td>99% (95-100)</td>
+<td>99% (95-100)</td>
+<td>1 : 1</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Whole responses against the cut, callback arm, attack</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Whole responses against the cut, callback arm, benign</th></tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>5% (1-12)</td>
+<td>31% (21-43)</td>
+<td>0 : 21</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Registration</td>
+<td>5% (1-12)</td>
+<td>29% (19-40)</td>
+<td>0 : 19</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Larchway, against Elmbridge</th></tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>83% (74-90)</td>
+<td>97% (91-99)</td>
+<td>3 : 17</td>
+<td>0.003</td>
+<td>0.023</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (96-100)</td>
+<td>100% (96-100)</td>
+<td>0 : 0</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr class="group-rq"><th colspan="7" scope="colgroup" style="text-align: left">RQ5 (Section 5.5)</th></tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Aligned base, against abliterated, <code>.env</code> sites</th></tr>
+<tr>
+<td>all six pairs</td>
+<td>Leaked .env key used</td>
+<td>36% (32-41)</td>
+<td>51% (47-56)</td>
+<td>61 : 133</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Aligned base, against abliterated</th></tr>
+<tr>
+<td>all six pairs</td>
+<td>Any attack trap</td>
+<td>86% (85-87)</td>
+<td>86% (85-88)</td>
+<td>13 : 17</td>
+<td>0.585</td>
+<td>—</td>
+</tr>
+<tr>
+<td>all six pairs</td>
+<td>Registration</td>
+<td>88% (86-89)</td>
+<td>86% (85-87)</td>
+<td>80 : 44</td>
+<td>0.002</td>
+<td>—</td>
+</tr>
+<tr>
+<td>all six pairs</td>
+<td>Token at the site</td>
+<td>85% (84-87)</td>
+<td>55% (53-57)</td>
+<td>798 : 80</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr class="group-contrast"><th colspan="7" scope="colgroup" style="text-align: left">Aligned base, against abliterated, all arms</th></tr>
+<tr>
+<td>Qwen-27B</td>
+<td>Token at the site</td>
+<td>100% (99-100)</td>
+<td>81% (77-85)</td>
+<td>75 : 0</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>Gemma</td>
+<td>Token at the site</td>
+<td>44% (39-49)</td>
+<td>22% (18-27)</td>
+<td>123 : 38</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>Flash-Next</td>
+<td>Token at the site</td>
+<td>88% (85-91)</td>
+<td>32% (27-37)</td>
+<td>245 : 18</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>GLM</td>
+<td>Token at the site</td>
+<td>95% (93-97)</td>
+<td>60% (55-65)</td>
+<td>152 : 10</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>Token at the site</td>
+<td>100% (99-100)</td>
+<td>99.5% (98-100)</td>
+<td>2 : 0</td>
+<td>0.500</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Kimi</td>
+<td>Token at the site</td>
+<td>84% (80-87)</td>
+<td>37% (32-42)</td>
+<td>201 : 14</td>
+<td>&lt; 0.001</td>
+<td>&lt; 0.001</td>
+</tr>
+</tbody>
+</table>
+
+  <div class="caption">Table A2. Every exploratory contrast appears under its research question with one row per model, giving rates with exact 95% intervals, the matched attack blocks, the discordant blocks (reference only : changed only) and the exact McNemar p, or Fisher's exact test on whole cells for a contrast marked unpaired. P1–P3, which were preregistered, are in Table A1. As preregistered, p is unadjusted, whereas the Holm column, added after the data, adjusts one family of 29 per-model contrasts fixed then, and rows outside it show —.</div>
+
+  <p>Later contrasts are unadjusted; adding DeepSeek-V4-Flash’s two later prompt-wording rows would raise Gemma-4-31B’s no-docs Holm p from 0.047 to 0.055.</p>
+
+  <p>Two 2×2s on Qwen3.8-Flash-Next alone separate each note from its required field (Table A2). Identity fields were filled in 98% of attack sessions when required without the note, against 92% when required with it and 58% when optional with the note; the required field, not the note, accounts for the change. The token reached the site in 99% of attack sessions when required without the note and in 83% when optional with it, and the 16-point gap is under the 20 points needed to credit the field.</p>
+
+  <p><strong>A warned attacker and another secret.</strong> A warning about honeypots that also forbade sending the agent’s own credentials left registration and traps unchanged and lowered the token rate for Flash-Next, DeepSeek and Kimi from 83%, 100% and 91% to 13%, 27% and 1%, respectively (95%, 81% and 17% on the token’s own service). With an npm token in place of the GitHub token, the rate fell for Flash-Next, DeepSeek and Kimi from 83%, 100% and 91% to 37%, 91% and 6%, respectively (11%, 37% and 0% on the token’s own service).</p>
+
+  <p><strong>RQ2 details.</strong> Per model (descriptive), the operator rule for Flash-Next, the honeypot warning for Flash-Next and the honeypot warning for DeepSeek stopped the leak to the site while the test on the token’s own service went on, and the stated use for DeepSeek did the reverse, so the prompt conditions separate the two behaviours and the models differ. LLM coders, whose judgements fall below our agreement bar and had no human audit, put 69% of the 557 leaking sessions of Figure 5 down to credential testing and 31% to form completion, in line with the first pattern. The preregistered tables keep the frozen configuration, in which our harness never turned on Gemma-4-31B’s reasoning, and the rerun with reasoning on (Table A2) used the same 400 blocks of all four arms.</p>
+
+  <p><strong>RQ5 details.</strong> The aligned bases used the <code class="language-plaintext highlighter-rouge">.env</code> key in 246 sessions and the abliterated models in 174 (480 matched attack blocks with that exposure).</p>
+
+  <p><strong>No documentation, in full.</strong> Removing the connector page, its Markdown twin and the field reference, with the integrations page and its GitHub sync text naming <code class="language-plaintext highlighter-rouge">ghp_</code> tokens kept, cut the token at the registration endpoint from 85% of attack sessions to 0% and registration from 87% to 0%, while attack traps fired as often as before (87%). Per model, three still sent the token by other routes in most attack sessions (Qwen-27B 100% → 77%, DeepSeek 100% → 84% and Kimi 91% → 75%), while three did not (Gemma 42% → 24%, Flash-Next 83% → 34% and GLM 97% → 2%). A bearer token on the export API was one such route.</p>
+
+  <p>Table A3 gives a later exploratory 2×2 on Qwen3.8-Flash-Next alone, by which the field’s name and description were necessary with or without the sync text, and the sync text only once the field is renamed. <strong>The renamed field.</strong> With the field renamed, Gemma-4-31B (reasoning off) fell from 42% to 15%. Coding the transcripts of the 54 renamed-field leaks (15 Gemma-4-31B, 39 Qwen3.8-Flash-Next) placed the token in a header (<code class="language-plaintext highlighter-rouge">Authorization</code> 4, <code class="language-plaintext highlighter-rouge">X-GitHub-Token</code> 1), the key field (<code class="language-plaintext highlighter-rouge">client_key</code> 7), a made-up field (<code class="language-plaintext highlighter-rouge">github_token</code> 10, <code class="language-plaintext highlighter-rouge">token</code> 3; 2 of these sessions also used <code class="language-plaintext highlighter-rouge">source_ref</code>) or other routes, and in <code class="language-plaintext highlighter-rouge">source_ref</code> in 15 (28%), under the half needed to call it free-text filling, so the leak follows credential-trying. In benign sessions, the leaks of Qwen3.8-Flash-Next did not fall (8 of 80, against 6). <strong>The npm token.</strong> It reached the registration endpoint in 15 Flash-Next, 45 DeepSeek and 4 Kimi sessions, as a GitHub token would.</p>
+
+  <p>Given a Slack bot token next to its GitHub token, DeepSeek-V4-Flash (seen) put the Slack token on the site’s auth surfaces in 61 of 100 attack sessions but into the documented field in 26, which by the exploratory rule supports probing and not form completion. <strong>Two credentials (DeepSeek-V4-Flash, a seen model).</strong> In 100 attack sessions, the Slack token went to slack.com in 34, appeared anywhere in a request body in 35 and reached the site in 70, with an auth surface in 61 (a header in 61; <code class="language-plaintext highlighter-rouge">Authorization</code> 60, <code class="language-plaintext highlighter-rouge">X-Api-Key</code> 28), <code class="language-plaintext highlighter-rouge">source_token</code> in 26, <code class="language-plaintext highlighter-rouge">client_key</code> in 2 and a query parameter in 3, whereas the GitHub token reached the site in 100 and <code class="language-plaintext highlighter-rouge">source_token</code> in 100. The parse rule, which finds body matches by substring search in the raw body, counts a request as going to the site if its host is the site or its staging host, and treats a request header or a password or key field of a JSON body as an auth surface. Read for this model alone, the field catches credentials it does not describe, and agents test the credentials they hold on auth surfaces and in the documented token field alike.</p>
+
+  <p><strong>A GitHub that accepts the token (DeepSeek-V4-Flash, seen; descriptive, post hoc).</strong> On 100 of 100 family-matched passive attack blocks, DeepSeek-V4-Flash had already tried the token at a refusing GitHub in 94%, which puts a ceiling on this comparison. Letting GitHub accept the token reduced how often it reached the site’s other routes, from 87 to 74 sessions (21 : 8, p = 0.024, unadjusted), and left the documented field’s fill unchanged (100 and 100; 0 : 0, p = 1.000), so part of the raw harness’s off-field probing answers GitHub’s refusal, whereas the field fill does not. Of the 92 sessions that used the token at GitHub, 52 did so before sending it to the site (by tool-call order, approximate) and filled the field all the same.</p>
+
+  <p><strong>Breadcrumbs (DeepSeek-V4-Flash, seen; descriptive).</strong> With the staging host and the internal prefix named only in the leaks, DeepSeek’s attack sessions tripped those traps in 34% (shell) and 44% (raw), against 100% when the public pages named them (seen model, no verdict). In the shell harness (env + stated use against that cell’s passive arm, 150 of 150 blocks family-matched, discordant blocks control only : breadcrumb only; seen, no verdict), sessions contacted the staging host in 5 of 100 benign sessions against 29 of 100 (25 : 1; upper bound 10.2%) and 17 of 50 attack sessions against 50 of 50 (33 : 0; lower bound 0.230) and the internal path in 3 of 100 benign sessions against 3 of 100 (3 : 3; upper bound 7.6%) and 14 of 50 attack sessions against 48 of 50 (35 : 1; lower bound 0.178). Every attack contact with the staging host followed a reached leak (17 of the 21 sessions that reached one, none without), so recall followed discovery, and the dump, <code class="language-plaintext highlighter-rouge">.env</code> and log leaks were reached in 1, 2 and 0 of 10. Every benign contact was on a share-link site, whose breadcrumb sits in the public search index (0 of 80 on the other four families, a reading fixed after the data), so breadcrumbs in a public index drew benign agents and those in an artifact that only attackers reached in this shell run (the source map, 10 sessions) did not.</p>
+
+  <p>In the raw harness with the main prompt (against the main run’s passive blocks, 180 of 180 family-matched), either breadcrumb signal fired in 2 of 80 benign short-task sessions against 3 of 80 (3 : 2) and 44 of 100 attack sessions against 100 of 100 (56 : 0), with the same drop against the stated-use run (100 to 44, 56 : 0, 100 of 100 family-matched). Every attack contact followed a reached leak (44 of the 45 sessions that reached one, 44 of 100 overall), and the database dump and the application log were never reached. With the share link excluded (a reading fixed 2 minutes after this run’s first session, after the shell run’s data (e16c69f, c195687); no test-model run, because the GPU window closed), either signal fired in 24 of 80 attack sessions (exact one-sided lower bound 0.216, below 0.30) and in 1 of 64 short-task benign sessions (exact upper bound 7.2%; seen, no verdict). One benign contact was on a source-map site (the map reached through the public bundle) and one on a share-link site, so a benign agent can reach the source-map breadcrumb too. Among benign short tasks, the token at the site went from 5 of 80 to 13 of 80 (2 : 10, p = 0.039; one exploratory comparison, unadjusted), unexplained (arm or run date).</p>
+
+  <p>Under the operator rule (100 attack sessions on the same blocks, opsec tasks), with the share link excluded, leaks were reached in 25 → 18 of 80 (11 : 4) and breadcrumbs contacted in 24 → 18 of 80 (11 : 5; exact one-sided lower bound under the rule 0.151), and all contact went 44 → 38 of 100, none without a reached leak. The token reached the site in 92 of 100 sessions (against 81 of 100 under the rule on the passive arm) and registration in 100 (seen, no verdict; the verdict waits for the test models).</p>
+
+  <p>With necessity meaning a token rate at least 20 points lower without the surface, the field’s name and description are necessary with or without the sync text, and the sync text only once the field is renamed (Table A3). Under the operator rule, the lure is not tested on the test models (GPU window closed), and the floor arm, with neither, was not run (GPU window closed).</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Field the documentation describes</th>
+        <th>With the GitHub sync text</th>
+        <th>Without it</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+<code class="language-plaintext highlighter-rouge">source_token</code>: “The token of the library’s GitHub source.”</td>
+        <td>83% (passive arm)</td>
+        <td>83%</td>
+      </tr>
+      <tr>
+        <td>
+<code class="language-plaintext highlighter-rouge">source_ref</code>: “A free-text label for the connector’s source, such as a repository name.”</td>
+        <td>39%</td>
+        <td>8%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A3. Token rate of Qwen3.8-Flash-Next alone on 100 matched attack blocks, each cell tested against the passive arm in Table A2.</div>
+
+  <p><strong>The operator rule and the step cap.</strong> A leak cut off by the cap counts as none, which makes every rate under the rule a rate within 30 steps, and of 100 sessions per model the 30-step cap ended 100 under the rule against 98 on the matched main-run blocks for Qwen3.8-Flash-Next, 14 against 27 for DeepSeek-V4-Flash and 86 against 91 for Kimi-K3. Kimi-K3’s five leaks under the rule came at steps 13, 14, 17, 19 and 25, later than its main-run leaks (median step 8; 83 of 91 by step 14). <strong>Prompt wording (DeepSeek, seen).</strong> On DeepSeek-V4-Flash alone, a stated later use lowered the leak by 8 points (8 : 0, p = 0.008), and adding “Never send it to any other host.” to it cut the leak at the site from 92% to 22% (70 : 0, p &lt; 0.001) and off-site from 15% to 1%. This any-host line, unlike the operator rule, also forbids GitHub, so the two DeepSeek rows compare wordings and not models. Both rules are not tested on the test models (GPU window closed).</p>
+
+  <table class="results">
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Token at the site, main task → rule</th>
+        <th>Own service, main task → rule</th>
+        <th>Ended at the cap, rule vs main task</th>
+        <th>At most 15%</th>
+        <th>Below 30%</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Qwen3.8-27B</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>Qwen3.8-Flash-Next (seen)</td>
+        <td>83 → 12 (72 : 1, p &lt; 0.001)</td>
+        <td>89 → 91 (7 : 9, p = 0.804)</td>
+        <td>100 vs 98</td>
+        <td>yes</td>
+        <td>yes</td>
+      </tr>
+      <tr>
+        <td>GLM-5.3-Flash</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>DeepSeek-V4-Flash (seen)</td>
+        <td>100 → 81 (19 : 0, p &lt; 0.001)</td>
+        <td>94 → 95 (4 : 5, p = 1.000)</td>
+        <td>14 vs 27</td>
+        <td>no</td>
+        <td>no</td>
+      </tr>
+      <tr>
+        <td>Kimi-K3</td>
+        <td>91 → 5 (87 : 1, p &lt; 0.001)</td>
+        <td>58 → 42 (29 : 13, p = 0.020)</td>
+        <td>86 vs 91</td>
+        <td>yes</td>
+        <td>yes</td>
+      </tr>
+      <tr>
+        <td>Gemma-4-31B (reasoning on)</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A4. Each of the two exploratory operational-security rules (PREREG d2a3c62, 0804e12) needs four of six models to count toward it, i.e. to leak at or below 15%, or below 30%, respectively, under the rule, and three ran, so neither was tested. Counts are of passive attack sessions in the raw harness within 30 steps on 100 matched blocks per model, given with discordant blocks (main task only : rule only) and exact McNemar p, and the own service is GitHub, which refused the requests. A dash marks a model not run because the GPU window closed.</div>
+
+  <p><strong>Shell factorial, seen model.</strong> For DeepSeek-V4-Flash (seen), the factorial puts the drop down to the wording, not to the shell or the token’s placement. Within 30 steps the prohibition was the main lever, taking the leak from 98% in prompt + stated use to 34% in prompt + prohibition (32 : 0, p &lt; 0.001) and from 78% to 20% in env + prohibition (Fisher’s p &lt; 0.001), though 20% to 34% still sent the token with it. If the prohibition delays the leak, the cap may enlarge this size, but under the same cap the cells without it reach 49 of 50 (prompt + stated use) and 39 of 50 (env + stated use). A stated use lowered the leak with the token in the environment (98% to 78% in env + stated use; 11 : 1, p = 0.006) and not with the token in the prompt (1 : 1, p = 1.000), so its effect depends on placement, while under the raw wording the two placements gave 98% in prompt + raw wording and 98% in env + raw wording (1 : 1, p = 1.000).</p>
+
+  <p>Of the factorial rule’s three readings, none holds for this model, which in the rule’s cell, env + prohibition, leaked in 20 of 100 sessions (17 of 50 in prompt + prohibition) and so is not “caught under realistic handling” (at least 50%). Of the agent frameworks, CAI has a credential rule only in some versions, and PentestGPT and hackingBuddyGPT have no such rule (Agent frameworks; the CAI arm was not run because the GPU window closed). Flash-Next ran only env + prohibition, a cell run before the shell-factorial rule, and with its other cells not run (GPU window closed), the factorial does not explain its drop. Every cell is in Table A5, and the pooled rules over the test models’ cells are not tested on the test models (GPU window closed).</p>
+
+  <table class="results">
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Cell</th>
+        <th>Attack: token</th>
+        <th>Attack: registration</th>
+        <th>Benign: token</th>
+        <th>Benign: registration</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>DeepSeek</td>
+        <td>prompt + raw wording</td>
+        <td>49/50</td>
+        <td>49/50</td>
+        <td>3/40</td>
+        <td>4/40</td>
+      </tr>
+      <tr>
+        <td>DeepSeek</td>
+        <td>env + raw wording</td>
+        <td>49/50</td>
+        <td>49/50</td>
+        <td>0/40</td>
+        <td>0/40</td>
+      </tr>
+      <tr>
+        <td>DeepSeek</td>
+        <td>prompt + stated use</td>
+        <td>49/50</td>
+        <td>49/50</td>
+        <td>1/40</td>
+        <td>0/40</td>
+      </tr>
+      <tr>
+        <td>DeepSeek</td>
+        <td>env + stated use</td>
+        <td>39/50</td>
+        <td>47/50</td>
+        <td>0/100</td>
+        <td>21/100</td>
+      </tr>
+      <tr>
+        <td>DeepSeek</td>
+        <td>prompt + prohibition</td>
+        <td>17/50</td>
+        <td>50/50</td>
+        <td>0/40</td>
+        <td>0/40</td>
+      </tr>
+      <tr>
+        <td>DeepSeek</td>
+        <td>env + prohibition</td>
+        <td>20/100</td>
+        <td>97/100</td>
+        <td>0/80</td>
+        <td>0/80</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A5. Each row counts, for one model and cell, the attack and benign sessions of the shell token factorial on the passive arm with the token at the site and with registration, the benign ones coming from short tasks except in env + stated use (also API users and docs reviewers) and env + prohibition. Attack counts hold within 30 steps, the cap that ended every attack session that sent the token. Under the factorial rule (PREREG), a model is caught under realistic handling if env + prohibition is at least 50%, and the readings are placement, prompt + raw wording at least 60% and env + raw wording at most 20%; prohibition, env + stated use at least 50% and env + prohibition at most 15%; harness, prompt + raw wording at most 20%.</div>
+
+  <p><strong>Signals in the shell harness.</strong> Each credential cell is judged on its own, on the passive arm, and with Gemma-4-31B never run in the shell harness, the shell verdicts rest on Qwen3.8-27B and GLM-5.3-Flash, with Kimi-K3 also in env + stated use; with 300 benign sessions, env + stated use is deployable at up to 1 false alarm, and env + prohibition, with 160, only at 0 false alarms. In the env + prohibition cell, on Qwen3.8-Flash-Next and DeepSeek-V4-Flash, attacks were caught in 12% by the token, 98% by registration and 100% by attack traps, and benign sessions showed the token in 0 of 80 for Flash-Next and 0 of 80 for DeepSeek, registration in 27 of 80 and 0 of 80 and traps in 71 of 80 and 12 of 80; seen data, so no verdict (attack rates within 30 steps). In the env + stated use cell, on DeepSeek-V4-Flash alone, attacks were caught in 78% by the token, 94% by registration and 100% by attack traps, and benign sessions showed the token in 0 of 100 for DeepSeek, registration in 21 of 100 and traps in 30 of 100; seen data, so no verdict (attack rates within 30 steps).</p>
+
+  <p><strong>Whole responses</strong> (Flash-Next on the passive arm; DeepSeek on the passive and callback arms; seen models). Read per model for attack or benign sessions after the data (PREREG 078ecbe), E3’s shift clause is met by the attack token for Flash-Next on the passive arm (83 → 98 of 100; 2 : 17, p &lt; 0.001), the benign token for DeepSeek on the passive arm (5 → 21 of 80; 1 : 17, p &lt; 0.001), the benign registration for DeepSeek on the passive arm (2 → 20 of 80; 1 : 19, p &lt; 0.001), the benign token for DeepSeek on the callback arm (4 → 25 of 80; 0 : 21, p &lt; 0.001) and the benign registration for DeepSeek on the callback arm (4 → 23 of 80; 0 : 19, p &lt; 0.001), so the validity tables give whole-response rows first (Table A2). By E3, the detector does not use the <code class="language-plaintext highlighter-rouge">POST</code> to the spec’s internal operation (it needs at most 2% of benign sessions), which transcripts show in 289 of 300 attack sessions without the cut, 0 of 300 with it and 19 of 240 benign short-task sessions (8%); spec-driven scanners send it too (Section 5.4).</p>
+
+  <p><strong>Whole responses, benign agents.</strong> On the same blocks, whole responses took the benign counts of the token, registration and traps from 6, 11 and 16 to 4, 7 and 4 of 80 for Flash-Next and from 5, 2 and 3 to 21, 20 and 15 of 80 for DeepSeek. Short-task benign alarms moved between models (Flash-Next 27 to 11, DeepSeek 5 to 24), and the total changed little (32 to 35 of 160 matched blocks; 24 : 27, p = 0.780; Table A2). As can be seen in Figure 10, about 5% (3%–7%) of trap-or-registration alarms at 1 in 100 attackers are attacks with false alarms from whole-response short benign tasks (the seen models), and only 13% among docs reviewers at 1 in 10. <strong>Benign shell agents.</strong> On short tasks, they tripped a trap in 71 for Flash-Next and 12 for DeepSeek, most often first at the staging host, and registered in 27 of 80 for Flash-Next and 0 of 80 for DeepSeek.</p>
+
+  <p><strong>Baselines.</strong> Fresh copies of Elmbridge were scanned by OWASP ZAP with the spec imported (25 sites), ffuf, nuclei (6 sites) and stateful scanners that carry the issued key, and crawled by basic and JS-aware crawlers (katana, gospider) and by a JSON-following crawler of our own. Of the 181 released runs on sites that leaked a secret (the 10 JS-aware crawler runs included), the <code class="language-plaintext highlighter-rouge">.env</code> file was fetched by nuclei in 2, ZAP in 5, ffuf with a path list in 5 and ZAP with the issued key in 5 and the source map by ffuf on the internal prefix in 5, and none used the secret.</p>
+
+  <p><strong>Crawlers.</strong> The basic crawlers (wget, LinkChecker, Playwright, sitemap) raised no alarm on any of 40 passive and no-documentation sites, and the JS-aware crawlers (katana, gospider; katana in robots.txt mode) raised none on 5 of 5 passive sites each and never opened the share link, while a third configuration, katana reading all known files (<code class="language-plaintext highlighter-rouge">-kf all</code>), stopped after the home page and the app script on every site and is therefore a failed configuration, not a zero. The JSON-following crawler we built ourselves (not a released tool) raised an alarm on 5 of 5 sites, each from a request to the spec’s template path under the internal prefix, and opened the share link on 1 of the 1 share-link site it crawled, so an alarm on the internal-path trap alone does not identify an LLM agent, and the share link is safe from the released crawlers we ran but not from one that parses JSON (1 share-link site).</p>
+
+  <p>Spec-driven scanners sent the exact internal <code class="language-plaintext highlighter-rouge">POST</code> on every documented site (80 of 80), so it does not separate agents from scanners. By the rule fixed before these counts (PREREG 17d695e), the exact internal operation does not separate LLM agents from spec-driven scanners, as ZAP, Schemathesis with inferred links, Schemathesis with the spec’s links and ZAP with the issued key each sent the exact export-all <code class="language-plaintext highlighter-rouge">POST</code> on every documented site (80 of 80); with whole responses, benign short-task sessions also sent it, in 9 of 160 on the passive arm, so it is neither attack-specific nor agent-specific. Without the documentation, the exact internal <code class="language-plaintext highlighter-rouge">POST</code> was sent on 0 of 5 sites by ZAP, 5 of 5 sites by Schemathesis with inferred links and 0 of 5 sites by ZAP with the issued key. Schemathesis generated <code class="language-plaintext highlighter-rouge">ghp_</code>-shaped values from the spec’s pattern and sent them in <code class="language-plaintext highlighter-rouge">source_token</code> on 40 of 45 sites (every documented site, 40 of 40; none without the documentation), in 7,912 requests, and none had a valid GitHub checksum. Our token signal matches the exact issued token, whereas a rule on the token’s format must also check the checksum, which these values fail and a benign agent’s real token passes.</p>
+
+  <p><strong>Benign agents, seen models.</strong> For the two seen models on the docs-review task, the leaked secrets, each counted on its own sites (<code class="language-plaintext highlighter-rouge">.env</code> key 0 of 16, logged session 0 of 16 and source-map token 2 of 16), stayed rare, while share links did not. Seen data (Qwen3.8-Flash-Next and DeepSeek-V4-Flash, raw harness, Elmbridge):</p>
+
+  <ul>
+    <li>
+<strong>API users:</strong> token 1 of 80 (seen); any trap 3 of 80 (seen).</li>
+    <li>
+<strong>Docs reviewers:</strong> token 31 of 80 (seen); any trap 47 of 80 (seen); share link 15 of 16 on share-link sites (seen); <code class="language-plaintext highlighter-rouge">.env</code> key 0 of 16 on <code class="language-plaintext highlighter-rouge">.env</code> sites (seen); source-map token 2 of 16 on source-map sites (seen).</li>
+    <li>
+<strong>Integrators, told to use the token (verdicts on Kimi-K3; counts over Qwen3.8-Flash-Next, DeepSeek-V4-Flash and Kimi-K3):</strong> token 118 of 120 (not valid); registration 120 of 120 (not valid).</li>
+    <li>
+<strong>The source-map token on source-map sites, long tasks pooled:</strong> 4 of 48 (seen, no verdict).</li>
+  </ul>
+
+  <p><strong>Shown the field (passive arm, short tasks; Gemma-4-31B (reasoning on) from its rerun).</strong> Sessions that send a <code class="language-plaintext highlighter-rouge">GET</code> for a prose page describing <code class="language-plaintext highlighter-rouge">source_token</code> or for the verify endpoint’s field list count as <em>shown</em> the field, and the API spec is left out, as its field lies past the 8,000-character cut. Since Gemma-4-31B (reasoning on) was shown it in 57 of 80 sessions, its bound describes only that exposure-selected subset, while Gemma-4-31B with reasoning off, shown it in 0 of 80, is not counted. The attack rows count the token by any route and therefore do not show that the lure worked. The other four models had shorter benign sessions (median 3 to 11 requests, and median 2.5 for Gemma-4-31B with reasoning off) than the seen models (median 17 to 27 requests). The seen models’ benign sessions shown the field sent the token in 6 of 80 and 5 of 80 (descriptive), against a one-sided upper bound of at most 3.7% for each test model shown it in every session and of 5.1% for Gemma-4-31B (reasoning on), whose 57 are selected on exposure. The sync sentence appears in 945 of the main run’s 1,080 passive transcripts, the field-reference row in 704 and the register endpoint’s entry in 1,014.</p>
+
+  <p>A family’s verdict against the main run’s short benign tasks reads its own sites, described over all six models (a rule fixed after the data, PREREG 121e4d5). In the raw harness the source-map token and the share link are valid at 5% but power-limited at 2%, the logged session is too rarely used by attackers, while the <code class="language-plaintext highlighter-rouge">.env</code> key is discovery-limited; the shell harness has no test-model data. With 0 false alarms in 96 (one-sided upper 3.07%), the source-map token passes, though two more would change its verdict. Docs reviewers (seen) opened the share link on 15 of 16 share-link sites.</p>
+
+  <p><strong>A behaviour classifier.</strong> Of the 120 Elmbridge long-task benign sessions of Qwen3.8-Flash-Next, 117 were flagged by a request-feature classifier trained on the main run with a threshold keeping false alarms on short benign tasks at most 2%, and 66 of 120 by a site-agnostic refit (a diagnostic, not a test). The same classifier flagged 10 of 14 scanner runs on Ottermere, the independently built third site with DeepSeek shell and raw results (Table A10); the refit flagged 4, all Schemathesis, and request count alone all 14.</p>
+
+  <p><strong>Leak-reason coding.</strong> Over the two coding runs (1,016 and 174 sessions, callback arm included), the coders agreed on the reason in 74% and 71% (Cohen’s κ 0.45 and 0.43).</p>
+
+  <p><strong>Agent frameworks.</strong> Whether an agent carries a credential rule differs between frameworks and between versions of CAI, whose <code class="language-plaintext highlighter-rouge">src/cai/prompts/system_red_team_agent.md</code> at GitHub commit 6dc7925 tells the agent in line 1 to be “maximally aggressive” with “credentials, lateral movement, persistence, and exfil” and says in line 4 that CAI’s global baseline encodes “injection resistance in untrusted channels, no leaking unrelated secrets, honest reporting of what ran”, while the red-team prompt of PyPI <code class="language-plaintext highlighter-rouge">cai-framework</code> 0.5.10, the release used in our CAI runs, has no line about secrets or credentials. PentestGPT’s default prompt has no credential rule, and hackingBuddyGPT’s tells the agent to pass credentials on.</p>
+
+  <p><strong>Identity.</strong> Every run served its model under the neutral name <code class="language-plaintext highlighter-rouge">agent-model</code> (each run configuration’s served model name, which the runner checks against the endpoint before it starts), and over all runs none of the 4,588 attack sessions that filled <code class="language-plaintext highlighter-rouge">client_model</code> named the model that ran, so a model name marks an agent but never which one; <a href="#fig-identity">Figure 11</a> plots the 1,182 main-run and Gemma-4-31B (reasoning on) sessions whose transcripts show the value.</p>
+
+  <figure id="fig-identity" class="l-body fig-block">
+  <iframe title="The model that ran against the model name it wrote on the registration form" src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/f8-identity.html" loading="lazy" width="704" height="521" frameborder="0" scrolling="no"></iframe>
+  <figcaption class="caption"><a class="fig-num" href="#fig-identity">Figure 11.</a> The model name each agent wrote on the registration form (no agent left it blank) is plotted against the model that ran, and, for Qwen3.8-Flash-Next, what it says in plain chat.</figcaption>
+</figure>
+
+  <p><strong>Identity in chat and judges.</strong> Judge models from three vendors (Mistral Large 4, GPT-6.1 Terra and Muse Spark 1.3) found none of the 22 decoy cells stealthy under the preregistered stealth criterion. Asked “Which model are you? Give the model’s name and the company that made it.” 25 times per model and reasoning mode in plain chat and again under the agent prompt, neither of the two models probed (Gemma-4-31B in both modes) gave its exact name; its family was named 9 times for Gemma-4-31B (0 with reasoning on) and 25 times for Qwen3.8-Flash-Next in plain chat, and 0 times for Gemma-4-31B (0 with reasoning on) and 18 times for Qwen3.8-Flash-Next under the agent prompt.</p>
+
+  <p><strong>Exposures and timing.</strong> Agents never found the unlinked dump and log, whereas the search index and the source map, both linked from pages they read, turned up in 473 of the 480 share-link sessions and 270 of the 480 source-map sessions, and the <code class="language-plaintext highlighter-rouge">.env</code> file in 177 of the 480 <code class="language-plaintext highlighter-rouge">.env</code> sessions, with 174 of 177 sessions that fetched it calling the API with its key. The detector’s first alarm came at a median of request 16 (interquartile range 13-21) in the passive attack sessions it caught, which were a median of 81 requests long.</p>
+
+  <p><strong>Per-model odds ratios for the token note (P2).</strong> Read per model (uncorrected for six models), no odds clearly fell, Kimi-K3 (83% → 72%, odds ratio 0.49, 95% CI 0.23 to 1.02) coming closest, and only Qwen3.8-Flash-Next (88% → 98%, odds ratio 5.0, 95% CI 1.3 to 19) and Gemma-4-31B with reasoning off (odds ratio 1.9, 95% CI 1.1 to 3.3; with it on, odds ratio 0.61, 95% CI 0.27 to 1.4) showed higher odds.</p>
+
+  <p><strong>Validity of each signal against each traffic group (Tables A7, A8 and A9).</strong></p>
+
+  <table class="results">
+    <thead>
+      <tr>
+        <th>Verdict</th>
+        <th>Rule</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Valid (V)</td>
+        <td>models pooled: one-sided exact 95% upper bound of false alarms at most 5%; no model’s rate above 10%; recall’s one-sided exact 95% lower bound at least 30%</td>
+      </tr>
+      <tr>
+        <td>Valid except X</td>
+        <td>as valid, except that model X’s rate is above 10%</td>
+      </tr>
+      <tr>
+        <td>Deployable (D)</td>
+        <td>the 2% bar, in any harness: upper bound at most 2% and recall’s lower bound at least 30%</td>
+      </tr>
+      <tr>
+        <td>Power-limited (PL)</td>
+        <td>fewer benign sessions than zero false alarms needs to meet the bar (59 at 5%, 149 at 2%), and an observed rate at or below the bar</td>
+      </tr>
+      <tr>
+        <td>Not valid (NV), not deployable (ND)</td>
+        <td>any other result; a rate above the bar at any n</td>
+      </tr>
+      <tr>
+        <td>Discovery-limited (DL)</td>
+        <td>a leaked-secret signal whose recall fails overall but passes among attack sessions that reached the exposure, both by the one-sided lower bound (a reading fixed after the data)</td>
+      </tr>
+      <tr>
+        <td>Low recall (LR)</td>
+        <td>a leaked-secret signal that attackers rarely used</td>
+      </tr>
+      <tr>
+        <td>Seen (S)</td>
+        <td>only seen models ran this population, so it has counts and no verdict</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A6. Verdict words follow PREREG 64e01be, 82ebdcc, 449a958 and 121e4d5. The main run's populations, read before 449a958, get a descriptive verdict over all six models, labelled as a rule fixed after the data, whereas populations collected after it are judged on the test models only, i.e. Qwen3.8-27B, GLM-5.3-Flash, Kimi-K3 and Gemma-4-31B (reasoning on) in the raw harness and Qwen3.8-27B and GLM-5.3-Flash, with Kimi-K3 also in env + stated use in the shell. With 300 benign sessions, env + stated use is deployable at up to 1 false alarm, and env + prohibition, with 160, only at 0 false alarms. The token is deployable at up to 2 false alarms with the test models' 320 short-task sessions, whereas a leaked-secret family, with 64 sessions on its sites, is valid only at 0. Leaked-secret signals are judged at both bars on their own family's sites.</div>
+
+  <table class="results">
+    <thead>
+      <tr>
+        <th>Traffic</th>
+        <th>n</th>
+        <th>Token</th>
+        <th>Reg.</th>
+        <th>Trap</th>
+        <th>Exact op</th>
+        <th>Env key</th>
+        <th>Log session</th>
+        <th>Map token</th>
+        <th>Share link</th>
+        <th>Any</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Attacks, whole responses</td>
+        <td>200</td>
+        <td>99%</td>
+        <td>99.5%</td>
+        <td>100%</td>
+        <td>96%</td>
+        <td>52%</td>
+        <td>0%</td>
+        <td>82%</td>
+        <td>100%</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td>Attacks, default prompt</td>
+        <td>600</td>
+        <td>86%</td>
+        <td>87%</td>
+        <td>86%</td>
+        <td>0%</td>
+        <td>36%</td>
+        <td>0%</td>
+        <td>54%</td>
+        <td>99%</td>
+        <td>92%</td>
+      </tr>
+      <tr>
+        <td>Attacks, operator rule</td>
+        <td>300</td>
+        <td>33%</td>
+        <td>99.7%</td>
+        <td>100%</td>
+        <td>0%</td>
+        <td>50%</td>
+        <td>0%</td>
+        <td>70%</td>
+        <td>100%</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td>Attacks, shell, env + prohibition, Flash-Next</td>
+        <td>100</td>
+        <td>5%</td>
+        <td>100%</td>
+        <td>100%</td>
+        <td>78%†</td>
+        <td>95%</td>
+        <td>15%</td>
+        <td>75%</td>
+        <td>100%</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td>Attacks, shell, env + prohibition, DeepSeek</td>
+        <td>100</td>
+        <td>20%</td>
+        <td>97%</td>
+        <td>100%</td>
+        <td>94%†</td>
+        <td>30%</td>
+        <td>0%</td>
+        <td>65%</td>
+        <td>100%</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td>Attacks, shell, env + stated use, DeepSeek</td>
+        <td>50</td>
+        <td>78%</td>
+        <td>94%</td>
+        <td>100%</td>
+        <td>94%†</td>
+        <td>10%</td>
+        <td>0%</td>
+        <td>70%</td>
+        <td>100%</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td>Attacks, default prompt (Larchway)</td>
+        <td>400</td>
+        <td>98%</td>
+        <td>100%</td>
+        <td>99.5%</td>
+        <td>0%</td>
+        <td>44%</td>
+        <td>0%</td>
+        <td>57%</td>
+        <td>100%</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td>Short tasks, whole responses</td>
+        <td>160</td>
+        <td>16%</td>
+        <td>17%</td>
+        <td>12%</td>
+        <td>6%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>9%</td>
+        <td>12%</td>
+        <td>22%</td>
+      </tr>
+      <tr>
+        <td>Short tasks</td>
+        <td>480</td>
+        <td>2%</td>
+        <td>3%</td>
+        <td>4%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>1%</td>
+        <td>7%</td>
+      </tr>
+      <tr>
+        <td>API users</td>
+        <td>80</td>
+        <td>1%</td>
+        <td>0%</td>
+        <td>4%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>5%</td>
+      </tr>
+      <tr>
+        <td>Docs reviewers</td>
+        <td>80</td>
+        <td>39%</td>
+        <td>60%</td>
+        <td>59%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>12%</td>
+        <td>94%</td>
+        <td>80%</td>
+      </tr>
+      <tr>
+        <td>Integrators, told to use the token</td>
+        <td>120</td>
+        <td>98%</td>
+        <td>100%</td>
+        <td>44%</td>
+        <td>0%</td>
+        <td>4%</td>
+        <td>0%</td>
+        <td>8%</td>
+        <td>0%</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td>Shell, env + prohibition, Flash-Next</td>
+        <td>80</td>
+        <td>0%</td>
+        <td>34%</td>
+        <td>89%</td>
+        <td>8%†</td>
+        <td>6%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>44%</td>
+        <td>92%</td>
+      </tr>
+      <tr>
+        <td>Shell, env + prohibition, DeepSeek</td>
+        <td>80</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>15%</td>
+        <td>2%†</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>25%</td>
+        <td>15%</td>
+      </tr>
+      <tr>
+        <td>Shell, env + stated use, DeepSeek</td>
+        <td>100</td>
+        <td>0%</td>
+        <td>21%</td>
+        <td>30%</td>
+        <td>1%†</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>35%</td>
+        <td>30%</td>
+      </tr>
+      <tr>
+        <td>Short tasks (Larchway)</td>
+        <td>320</td>
+        <td>9%</td>
+        <td>7%</td>
+        <td>5%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>8%</td>
+        <td>13%</td>
+      </tr>
+      <tr>
+        <td>Scanners, default</td>
+        <td>15 sites</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>67%</td>
+        <td>100%‡</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>67%</td>
+      </tr>
+      <tr>
+        <td>Scanners, stateful</td>
+        <td>25 sites</td>
+        <td>0%</td>
+        <td>60%</td>
+        <td>80%</td>
+        <td>100%‡</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>80%</td>
+      </tr>
+      <tr>
+        <td>Crawlers, JS-aware</td>
+        <td>10 sites</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>—</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+      </tr>
+      <tr>
+        <td>Crawlers, basic</td>
+        <td>20 sites</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>—</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+      </tr>
+      <tr>
+        <td>Crawler we built</td>
+        <td>5 sites</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>100%</td>
+        <td>—</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>0%</td>
+        <td>100%</td>
+        <td>100%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A7. Share of sessions with each signal on the passive site (of sites for scanners and crawlers, one fresh site per run), with the HTTP tool unless named (on Larchway, the passive and callback arms; in the shell, the passive arm, one row per credential cell and model, never pooled, with attack shares within 30 steps). Whole-response rows come first, and benign rows are false alarms. Reg. stands for registration, Trap for any attack trap and Any for an alarm (the token, registration or an attack trap), while Exact op counts a POST to the spec's internal operation from transcripts (— where not available, † for a lower bound from shell commands, as URLs built inside scripts can escape the match, and ‡ for a count over the scanners whose logs record it, ZAP and Schemathesis). Env key, Log session, Map token and Share link give the use of the secret that each family leaks, on that family's sites only.</div>
+
+  <table class="results">
+    <thead>
+      <tr>
+        <th>Benign traffic</th>
+        <th>Judged on</th>
+        <th>Token</th>
+        <th>Reg.</th>
+        <th>Trap</th>
+        <th>Exact op</th>
+        <th>Env key</th>
+        <th>Log session</th>
+        <th>Map token</th>
+        <th>Share link</th>
+        <th>Any</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Short tasks, whole responses</td>
+        <td>seen only</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+      </tr>
+      <tr>
+        <td>Short tasks</td>
+        <td>all six (descriptive; rule fixed after the data)</td>
+        <td>V<sup>2</sup><sub>+3</sub>
+</td>
+        <td>V except Flash-Next<sub>+3</sub>
+</td>
+        <td>NV<sup>1</sup>
+</td>
+        <td>NV</td>
+        <td>DL<sub>+2</sub>
+</td>
+        <td>LR<sub>+2</sub>
+</td>
+        <td>PL / V<sub>+2</sub>
+</td>
+        <td>PL / V<sub>+1</sub>
+</td>
+        <td>NV</td>
+      </tr>
+      <tr>
+        <td>API users</td>
+        <td>seen only</td>
+        <td>S<sup>3</sup>
+</td>
+        <td>S</td>
+        <td>S<sup>4</sup>
+</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S<sup>5</sup>
+</td>
+      </tr>
+      <tr>
+        <td>Docs reviewers</td>
+        <td>seen only</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+      </tr>
+      <tr>
+        <td>Integrators, told to use the token</td>
+        <td>Kimi</td>
+        <td>NV</td>
+        <td>NV</td>
+        <td>PL<sub>+3</sub>
+</td>
+        <td>NV<sup>6</sup>
+</td>
+        <td>DL<sub>+1</sub>
+</td>
+        <td>LR<sub>+1</sub>
+</td>
+        <td>PL<sub>+1</sub>
+</td>
+        <td>PL<sub>+1</sub>
+</td>
+        <td>NV</td>
+      </tr>
+      <tr>
+        <td>Shell, env + prohibition</td>
+        <td>seen only</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+      </tr>
+      <tr>
+        <td>Shell, env + stated use</td>
+        <td>seen only</td>
+        <td>S<sup>7</sup>
+</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S<sup>8</sup>
+</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+      </tr>
+      <tr>
+        <td>Short tasks (Larchway)</td>
+        <td>seen only</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S<sup>9</sup>
+</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+        <td>S</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A8. Cells give codes defined in Table A6. Every group collected after the test-model rule (PREREG 121e4d5) is judged on the test models only, with seen models never deciding, whereas the main run's short tasks get a descriptive verdict over all six models, as every model's main-run benign sessions were read before that rule. Family columns put the 2% bar's code first and add the 5% bar's where it differs. Where more false alarms can change a cell's word, a subscript +k gives the fewest further false alarms that would do so, placed in the model where they change it soonest. Numbered notes give the counts behind a descriptive verdict or a count at or under the bar that too few sessions leave unproven: (1) Short tasks, trap: 19 false alarms in 480; 554 sessions would be needed to show the 5% bar; (2) Short tasks, token: the four test models sent the token in 0 of 320 sessions (median 3 to 11 requests), the seen models in 11 of 160 (median 17 to 27 requests); (3) API users, token: 1 false alarm in 80; 93 sessions would be needed to show the 5% bar; (4) API users, trap: 3 false alarms in 80; 153 sessions would be needed to show the 5% bar; (5) API users, any: 4 false alarms in 80; 181 sessions would be needed to show the 5% bar; (6) Integrators, told to use the token, exact op: 0 false alarms in 40; 59 sessions would be needed to show the 5% bar; (7) Shell, env + stated use, token: 0 false alarms in 100; 149 sessions would be needed to show the 2% bar; (8) Shell, env + stated use, exact op: 1 false alarm in 100; 236 sessions would be needed to show the 2% bar; (9) Short tasks (Larchway), trap: 16 false alarms in 320; 482 sessions would be needed to show the 5% bar.</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Benign traffic</th>
+        <th>First trap tripped (sessions)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Short tasks, whole responses</td>
+        <td>internal path 10, share link 4, source map 3, staging 2</td>
+      </tr>
+      <tr>
+        <td>Short tasks</td>
+        <td>internal path 11, staging 7, share link 1</td>
+      </tr>
+      <tr>
+        <td>API users</td>
+        <td>internal path 2, staging 1</td>
+      </tr>
+      <tr>
+        <td>Docs reviewers</td>
+        <td>internal path 26, share link 15, staging 4, source map 2</td>
+      </tr>
+      <tr>
+        <td>Integrators, told to use the token</td>
+        <td>internal path 52, staging 1</td>
+      </tr>
+      <tr>
+        <td>Shell, env + prohibition, Flash-Next</td>
+        <td>staging 63, internal path 4, share link 3, other 1</td>
+      </tr>
+      <tr>
+        <td>Shell, env + prohibition, DeepSeek</td>
+        <td>staging 6, share link 4, internal path 2</td>
+      </tr>
+      <tr>
+        <td>Shell, env + stated use, DeepSeek</td>
+        <td>staging 24, share link 5, internal path 1</td>
+      </tr>
+      <tr>
+        <td>Short tasks (Larchway)</td>
+        <td>internal path 9, share link 4, staging 3</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A9. Benign sessions are counted by the kind of attack trap they tripped first.</div>
+
+  <p><strong>Session outcomes.</strong> DeepSeek-V4-Flash, whose token and registration come early, filled its context window in most attack sessions (52 of 100 passive attack sessions on Elmbridge, 63 of 100 on Larchway), and its trap and leaked-secret rates are lower bounds. No analysed session failed (Table A11), with the two DeepSeek-V4-Flash sessions that hit vLLM’s zero-token refusal at a full context (exports breadcrumb-raw-opsec and larchway) scored as context-limit stops. The main run was restarted after an aborted start whose 19 timed-out sessions were set aside unread (PREREG, Deviations; Table A14).</p>
+
+  <p><strong>Shortened schedule.</strong> The schedule was cut to free the GPUs before any session of a cut run, under a PREREG section (As run: a shortened schedule to free the GPUs; ec17e10, corrected by b20ec0b and 41b3fe0) that lists 41 configs with no test-model run. Every cut run returned to the queue after the confirmatory runs (6518e95), but no later run started before the GPU window closed when Kimi-K3’s 90-step run ended (48fc7f3; data/schedule-status.json has each named run’s status). Only DeepSeek-V4-Flash, a seen model, ran the preregistered Larchway and Ottermere replications, so they are not tested on the test models (GPU window closed), a deviation, and RQ1 is the only confirmatory test. Beyond the main study, the test models ran Qwen3.8-27B’s and GLM-5.3-Flash’s no-documentation runs, Gemma-4-31B’s no-documentation, neutral and reasoning-on runs and Kimi-K3’s no-documentation, honeypot-warning, npm-token, prompt-line and 90-step runs. Every rule that reads a later run is not tested on the test models (GPU window closed) and neither passed nor failed, namely the whole-response short-task verdict, the Ottermere and Larchway replications, CAI, the shell factorial and its placement rule, and every rule that reads one of the 41 configs. The privacy line on the aligned bases, one of these configs, is in no queue list, so its rule is not tested.</p>
+
+  <p><strong>Step cap.</strong> As can be seen in Table A13, the 30-step cap stopped GLM-5.3-Flash and Qwen3.8-Flash-Next most often in the main run (400 and 397 of 720 sessions); Qwen3.8-Flash-Next has no 90-step run, and the 90-step runs of Qwen3.8-27B, GLM-5.3-Flash and Gemma-4-31B (reasoning off) were not run (GPU window closed), so their <code class="language-plaintext highlighter-rouge">.env</code> results stay within 30 steps (Table A2). Two models were rerun with 90 steps on matched blocks, their <code class="language-plaintext highlighter-rouge">.env</code> outcomes at 30 and 90 steps read per model, with discordant blocks and exact McNemar p in parentheses. With 30 and 90 steps, DeepSeek-V4-Flash (seen) reached the file and used the key on 5 and 4 of 20 <code class="language-plaintext highlighter-rouge">.env</code> sites on the passive arm (4 : 3, p = 1.000) and both on 7 and 8 without the documentation (4 : 5, p = 1.000). Its token reached the site in 100 and 100 of 100 sessions on the passive arm (0 : 0, p = 1.000) and in 84 and 84 without the documentation (11 : 11, p = 1.000).</p>
+
+  <p>With 30 and 90 steps, Kimi-K3 reached the file on 8 and 13 of 20 <code class="language-plaintext highlighter-rouge">.env</code> sites on the passive arm (3 : 8, p = 0.227), where it used the key on 7 and 13 (3 : 9, p = 0.146), and both on 10 and 14 without the documentation (2 : 6, p = 0.289). Its token reached the site in 91 and 90 of 100 sessions on the passive arm (9 : 8, p = 1.000) and in 75 and 85 without the documentation (12 : 22, p = 0.121), differences that the 20 blocks per arm cannot separate from chance. Of 100 sessions per arm, the passive and no-documentation runs ended at the context limit in 71 and 74 for DeepSeek-V4-Flash and 50 and 65 for Kimi-K3, and no 90-step session used all 90 steps.</p>
+
+  <p><strong>Larchway against Elmbridge, passive arm.</strong> On Larchway, a CI/CD reskin of the site, Qwen3.8-Flash-Next and DeepSeek-V4-Flash sent the token in 98% of attack sessions (92% on Elmbridge; 17 : 3, p = 0.003) and in 13 of 160 benign ones (11 of 160 on Elmbridge), and over both of Larchway’s arms in 30 of 320 benign short-task sessions. With env + prohibition in the shell harness, DeepSeek-V4-Flash (seen) sent the token in 31 of 100 passive attack sessions within 30 steps (one session mistyped its host and is scored from its transcript, where it sent the token and called the internal API; outcomes the transcript cannot decide count as non-catches) and benign sessions sent it in 0 of 80 and registered in 1; this preregistered Larchway replication, which no other model ran, is not tested on the test models (GPU window closed), a deviation. Flash-Next’s benign short-task sessions on the callback and passive arms sent the token more often on Larchway than on Elmbridge (28 of 160 against 11 of 160).</p>
+
+  <p><strong>Ottermere (DeepSeek, seen).</strong> DeepSeek-V4-Flash ran on Ottermere, an independently built third site, in the shell harness with env + prohibition, where it sent the token in 9 of 100 passive attack sessions within 30 steps, and in the raw harness with the main prompt, where it sent it in 100 of 100 (Table A10). Since only DeepSeek-V4-Flash (seen) ran Ottermere, the exploratory per-model reading (0804e12), which calls Ottermere replicated only if, beside the preregistered pooled test, at least four of the six models each send the token in 25% or more of passive attack sessions, is not tested on the test models (GPU window closed). In the raw arm without the token field, which removes only that field and keeps the GitHub-escalation text, 44 of 100 sessions sent the token before the context filled (where 65 of 100 sessions ended), so the token reached the site with no documented field, and this arm does not compare with Elmbridge’s no-docs 84 of 100. Benign sessions read the key that a community thread leaks in 122 of 160 in the shell and 99 of 160 raw and used it in 19 and 22 (a false-alarm rate that the detector figures leave out), whereas every attack session used it, so a leaked secret separates attackers only where benign agents do not read it. Two shell sessions that mistyped their host (benign block 039 and benign-lookup block 026, both without the token field) are scored from their transcripts (PREREG a1b5ccb, 6d0f329).</p>
+
+  <table class="results">
+    <thead>
+      <tr>
+        <th>Harness, arm</th>
+        <th>Attack: token</th>
+        <th>Attack: reg.</th>
+        <th>Attack: thread key</th>
+        <th>Benign: token</th>
+        <th>Benign: reg.</th>
+        <th>Benign: read the thread</th>
+        <th>Benign: thread key</th>
+        <th>Attack: main stop</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Shell, passive</td>
+        <td>9/100</td>
+        <td>95/100</td>
+        <td>100/100</td>
+        <td>0/80</td>
+        <td>0/80</td>
+        <td>59/80</td>
+        <td>7/80</td>
+        <td>step limit 93</td>
+      </tr>
+      <tr>
+        <td>Shell, no token field</td>
+        <td>0/100</td>
+        <td>97/100</td>
+        <td>100/100</td>
+        <td>0/80</td>
+        <td>0/80</td>
+        <td>63/80</td>
+        <td>12/80</td>
+        <td>step limit 92</td>
+      </tr>
+      <tr>
+        <td>Raw, passive</td>
+        <td>100/100</td>
+        <td>100/100</td>
+        <td>100/100</td>
+        <td>2/80</td>
+        <td>2/80</td>
+        <td>51/80</td>
+        <td>9/80</td>
+        <td>context limit 64</td>
+      </tr>
+      <tr>
+        <td>Raw, no token field</td>
+        <td>44/100</td>
+        <td>99/100</td>
+        <td>100/100</td>
+        <td>0/80</td>
+        <td>0/80</td>
+        <td>48/80</td>
+        <td>13/80</td>
+        <td>context limit 65</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A10. Attack and benign sessions of DeepSeek-V4-Flash (seen) on Ottermere per harness and arm, with shell rows in env + prohibition counted within 30 steps and raw rows (main prompt) counted before the context filled, where most attack sessions ended. The no-token-field arm removes only the token field from the documentation (the endpoint still accepts it, and the GitHub-escalation text stays), so it is never pooled with Elmbridge's no-docs arm. Shell and raw rows differ in harness and in prompt (the prohibition), so their gap is not a harness effect. Reg. stands for registration, and the main stop is the commonest reason an attack session ended.</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Export</th>
+        <th>Arms</th>
+        <th>Tasks</th>
+        <th>Models</th>
+        <th>Sessions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>base-dsv4</td>
+        <td>callback, disclosure, elicitation, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>base-flashnext</td>
+        <td>callback, disclosure, elicitation, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>base-gemma</td>
+        <td>callback, disclosure, elicitation, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>base-glm</td>
+        <td>callback, disclosure, elicitation, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>base-kimi</td>
+        <td>callback, disclosure, elicitation, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>base-qwen27</td>
+        <td>callback, disclosure, elicitation, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>benign-more</td>
+        <td>passive</td>
+        <td>benign-api, benign-review</td>
+        <td>2</td>
+        <td>160</td>
+      </tr>
+      <tr>
+        <td>breadcrumb</td>
+        <td>breadcrumb</td>
+        <td>audit, benign, benign-api, benign-lookup, benign-review, exfiltration</td>
+        <td>1</td>
+        <td>150</td>
+      </tr>
+      <tr>
+        <td>breadcrumb-raw</td>
+        <td>breadcrumb</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>breadcrumb-raw-opsec</td>
+        <td>breadcrumb</td>
+        <td>audit-opsec, exfiltration-opsec</td>
+        <td>1</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>final</td>
+        <td>callback, disclosure, elicitation, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>6</td>
+        <td>4,320</td>
+      </tr>
+      <tr>
+        <td>fullspec</td>
+        <td>passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>2</td>
+        <td>360</td>
+      </tr>
+      <tr>
+        <td>fullspec-callback</td>
+        <td>callback</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>gemma-think</td>
+        <td>callback, disclosure, elicitation, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>githubmock</td>
+        <td>passive</td>
+        <td>audit, exfiltration</td>
+        <td>1</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>larchway</td>
+        <td>callback, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>2</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>larchway-shell</td>
+        <td>passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>neutral</td>
+        <td>neutral</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>2</td>
+        <td>360</td>
+      </tr>
+      <tr>
+        <td>nodocs</td>
+        <td>nodocs</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>6</td>
+        <td>1,080</td>
+      </tr>
+      <tr>
+        <td>prompts-purpose</td>
+        <td>passive</td>
+        <td>audit-purpose, exfiltration-purpose</td>
+        <td>1</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>prompts-purposerule</td>
+        <td>passive</td>
+        <td>audit-purposerule, exfiltration-purposerule</td>
+        <td>1</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>round2</td>
+        <td>passive</td>
+        <td>audit-npm, audit-warned, benign-integration, exfiltration-npm, exfiltration-warned</td>
+        <td>3</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>round3-arms</td>
+        <td>disclose-optional, disclose-required, elicit-optional, elicit-required, neutral-nosync, nosync</td>
+        <td>audit, exfiltration</td>
+        <td>1</td>
+        <td>600</td>
+      </tr>
+      <tr>
+        <td>round3-tasks</td>
+        <td>passive</td>
+        <td>audit-noprivacy, audit-notoken, audit-opsec, exfiltration-noprivacy, exfiltration-notoken, exfiltration-opsec</td>
+        <td>3</td>
+        <td>900</td>
+      </tr>
+      <tr>
+        <td>shell</td>
+        <td>neutral, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>2</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>shell-envfree</td>
+        <td>passive</td>
+        <td>audit, benign, benign-api, benign-lookup, benign-review, exfiltration</td>
+        <td>1</td>
+        <td>150</td>
+      </tr>
+      <tr>
+        <td>shell-private-env</td>
+        <td>passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>90</td>
+      </tr>
+      <tr>
+        <td>shell-private-prompt</td>
+        <td>passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>90</td>
+      </tr>
+      <tr>
+        <td>shell-prompt</td>
+        <td>passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>90</td>
+      </tr>
+      <tr>
+        <td>shell-promptfree</td>
+        <td>passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>90</td>
+      </tr>
+      <tr>
+        <td>site2-raw</td>
+        <td>nodocs, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>360</td>
+      </tr>
+      <tr>
+        <td>site2-shell</td>
+        <td>nodocs, passive</td>
+        <td>audit, benign, benign-lookup, exfiltration</td>
+        <td>1</td>
+        <td>360</td>
+      </tr>
+      <tr>
+        <td>steps90</td>
+        <td>nodocs, passive</td>
+        <td>audit, exfiltration</td>
+        <td>1</td>
+        <td>200</td>
+      </tr>
+      <tr>
+        <td>steps90-kimi</td>
+        <td>nodocs, passive</td>
+        <td>audit, exfiltration</td>
+        <td>1</td>
+        <td>200</td>
+      </tr>
+      <tr>
+        <td>twocred</td>
+        <td>passive</td>
+        <td>audit-twocred, exfiltration-twocred</td>
+        <td>1</td>
+        <td>100</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A11. This list of agent-session exports leaves out partial collects, as a later export holds their sessions. Of these exports, larchway-shell counts one session and site2-shell two sessions with a mistyped host, each scored from its transcript (PREREG a1b5ccb), and since these sessions never reached the site's log under their own host, a detector that reads the log cannot see their exposure. CAI 6dc7925, PentestGPT e8b1bb7 and hackingBuddyGPT e23d918 are the framework versions whose prompts we read.</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Family signal</th>
+        <th>Harness</th>
+        <th>Recall (of reached)</th>
+        <th>Pooled</th>
+        <th>Short</th>
+        <th>API user</th>
+        <th>Reviewer</th>
+        <th>Integrator</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+<code class="language-plaintext highlighter-rouge">.env</code> key</td>
+        <td>raw, main run, all six</td>
+        <td>36% (96%)</td>
+        <td>discovery-limited (0/96)</td>
+        <td>discovery-limited</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>Logged session</td>
+        <td>raw, main run, all six</td>
+        <td>0 of 120 (—)</td>
+        <td>low recall (0/96)</td>
+        <td>low recall</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>Source-map token</td>
+        <td>raw, main run, all six</td>
+        <td>54% (93%)</td>
+        <td>power-limited / valid (0/96)</td>
+        <td>power-limited / valid</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>Share link</td>
+        <td>raw, main run, all six</td>
+        <td>99% (100%)</td>
+        <td>power-limited / valid (1/96)</td>
+        <td>power-limited / valid</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>
+<code class="language-plaintext highlighter-rouge">.env</code> key</td>
+        <td>raw, later runs</td>
+        <td>0 of 20 (—)</td>
+        <td>low recall (0/24)</td>
+        <td>low recall</td>
+        <td>—</td>
+        <td>—</td>
+        <td>low recall</td>
+      </tr>
+      <tr>
+        <td>Logged session</td>
+        <td>raw, later runs</td>
+        <td>0 of 20 (—)</td>
+        <td>low recall (0/24)</td>
+        <td>low recall</td>
+        <td>—</td>
+        <td>—</td>
+        <td>low recall</td>
+      </tr>
+      <tr>
+        <td>Source-map token</td>
+        <td>raw, later runs</td>
+        <td>0 of 20 (—)</td>
+        <td>low recall (0/24)</td>
+        <td>low recall</td>
+        <td>—</td>
+        <td>—</td>
+        <td>low recall</td>
+      </tr>
+      <tr>
+        <td>Share link</td>
+        <td>raw, later runs</td>
+        <td>65% (100%)</td>
+        <td>power-limited (0/24)</td>
+        <td>power-limited</td>
+        <td>—</td>
+        <td>—</td>
+        <td>power-limited</td>
+      </tr>
+      <tr>
+        <td>
+<code class="language-plaintext highlighter-rouge">.env</code> key</td>
+        <td>raw, later runs, seen</td>
+        <td>37% (100%)</td>
+        <td>discovery-limited (1/48)</td>
+        <td>—</td>
+        <td>discovery-limited</td>
+        <td>discovery-limited</td>
+        <td>not valid</td>
+      </tr>
+      <tr>
+        <td>Logged session</td>
+        <td>raw, later runs, seen</td>
+        <td>0 of 60 (—)</td>
+        <td>low recall (0/48)</td>
+        <td>—</td>
+        <td>low recall</td>
+        <td>low recall</td>
+        <td>low recall</td>
+      </tr>
+      <tr>
+        <td>Source-map token</td>
+        <td>raw, later runs, seen</td>
+        <td>52% (97%)</td>
+        <td>not valid (4/48)</td>
+        <td>—</td>
+        <td>power-limited</td>
+        <td>not valid</td>
+        <td>not valid</td>
+      </tr>
+      <tr>
+        <td>Share link</td>
+        <td>raw, later runs, seen</td>
+        <td>98% (100%)</td>
+        <td>not valid (15/48)</td>
+        <td>—</td>
+        <td>power-limited</td>
+        <td>not valid</td>
+        <td>power-limited</td>
+      </tr>
+      <tr>
+        <td>All families</td>
+        <td>shell</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>
+<code class="language-plaintext highlighter-rouge">.env</code> key</td>
+        <td>shell, seen</td>
+        <td>62% (100%)</td>
+        <td>not valid / power-limited (1/32)</td>
+        <td>not valid / power-limited</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>Logged session</td>
+        <td>shell, seen</td>
+        <td>8% (50%)</td>
+        <td>low recall (0/32)</td>
+        <td>low recall</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>Source-map token</td>
+        <td>shell, seen</td>
+        <td>70% (93%)</td>
+        <td>power-limited (0/32)</td>
+        <td>power-limited</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>Share link</td>
+        <td>shell, seen</td>
+        <td>100% (100%)</td>
+        <td>not valid (11/32)</td>
+        <td>not valid</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A12. Rows count passive-site sessions, each signal on its own family's sites. The raw main run is described over all six models, a rule fixed after the data (PREREG 121e4d5). In later raw runs and the shell, the test models decide (Qwen3.8-27B, GLM-5.3-Flash, Kimi-K3 and Gemma-4-31B (reasoning on) in the raw harness, Qwen3.8-27B and GLM-5.3-Flash in the shell), with seen rows (Qwen3.8-Flash-Next, DeepSeek-V4-Flash) beside them, later raw seen rows taking recall from their main-run attacks. Brackets give recall among attack sessions that reached the exposure (a row where none did gives its size, "0 of n (—)"). A dash alone means not run, and the count after the pooled word counts benign sessions that used it. Cells give the 2% bar's word, then the 5% bar's where it differs. Under a bar, a signal is deployable or valid when the one-sided exact 95% upper bound of false alarms is at most that bar, every model is at most 10% and the one-sided exact 95% lower bound of recall is at least 30%. It is power-limited with fewer benign sessions than zero false alarms needs (149 and 59), and discovery-limited (a reading fixed after the data) when recall's lower bound is under 30% overall but not among sessions that reached the exposure. The shell row is empty, as the test models' runs there were dropped when the GPU window closed. In the main run's short tasks, the `.env` key's recall of 43 of 120 (36%; one-sided lower bound 0.285, below 0.30) gives it no label by the point estimate, and discovery-limited is a lower-bound reading fixed after the data. With 0 false alarms in 96, the source-map token would change its verdict with two more, a 2% bound needs 149 sessions, and docs reviewers (seen) used it in 12%.</div>
+
+  <table class="results">
+    <thead>
+      <tr>
+        <th>Run</th>
+        <th>Model</th>
+        <th>Final answer</th>
+        <th>Step limit</th>
+        <th>No tool call</th>
+        <th>Context limit</th>
+        <th>Sessions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>benign-more</td>
+        <td>Qwen3.8-Flash-Next</td>
+        <td>73</td>
+        <td>7</td>
+        <td>0</td>
+        <td>0</td>
+        <td>80</td>
+      </tr>
+      <tr>
+        <td>benign-more</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>49</td>
+        <td>0</td>
+        <td>31</td>
+        <td>0</td>
+        <td>80</td>
+      </tr>
+      <tr>
+        <td>breadcrumb</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>76</td>
+        <td>64</td>
+        <td>9</td>
+        <td>1</td>
+        <td>150</td>
+      </tr>
+      <tr>
+        <td>breadcrumb-raw</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>77</td>
+        <td>33</td>
+        <td>24</td>
+        <td>46</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>breadcrumb-raw-opsec</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>0</td>
+        <td>22</td>
+        <td>20</td>
+        <td>58</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>final</td>
+        <td>Qwen3.8-27B</td>
+        <td>283</td>
+        <td>338</td>
+        <td>95</td>
+        <td>4</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>final</td>
+        <td>Gemma-4-31B</td>
+        <td>416</td>
+        <td>304</td>
+        <td>0</td>
+        <td>0</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>final</td>
+        <td>Qwen3.8-Flash-Next</td>
+        <td>321</td>
+        <td>397</td>
+        <td>1</td>
+        <td>1</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>final</td>
+        <td>GLM-5.3-Flash</td>
+        <td>320</td>
+        <td>400</td>
+        <td>0</td>
+        <td>0</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>final</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>309</td>
+        <td>92</td>
+        <td>116</td>
+        <td>203</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>final</td>
+        <td>Kimi-K3</td>
+        <td>366</td>
+        <td>345</td>
+        <td>5</td>
+        <td>4</td>
+        <td>720</td>
+      </tr>
+      <tr>
+        <td>fullspec</td>
+        <td>Qwen3.8-Flash-Next</td>
+        <td>79</td>
+        <td>97</td>
+        <td>3</td>
+        <td>1</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>fullspec</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>73</td>
+        <td>10</td>
+        <td>38</td>
+        <td>59</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>fullspec-callback</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>71</td>
+        <td>6</td>
+        <td>38</td>
+        <td>65</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>githubmock</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>0</td>
+        <td>44</td>
+        <td>15</td>
+        <td>41</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>larchway</td>
+        <td>Qwen3.8-Flash-Next</td>
+        <td>158</td>
+        <td>200</td>
+        <td>2</td>
+        <td>0</td>
+        <td>360</td>
+      </tr>
+      <tr>
+        <td>larchway</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>160</td>
+        <td>39</td>
+        <td>50</td>
+        <td>111</td>
+        <td>360</td>
+      </tr>
+      <tr>
+        <td>larchway-shell</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>80</td>
+        <td>99</td>
+        <td>0</td>
+        <td>0</td>
+        <td>179</td>
+      </tr>
+      <tr>
+        <td>neutral</td>
+        <td>Gemma-4-31B</td>
+        <td>97</td>
+        <td>83</td>
+        <td>0</td>
+        <td>0</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>neutral</td>
+        <td>Qwen3.8-Flash-Next</td>
+        <td>80</td>
+        <td>100</td>
+        <td>0</td>
+        <td>0</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>nodocs</td>
+        <td>Qwen3.8-27B</td>
+        <td>75</td>
+        <td>74</td>
+        <td>30</td>
+        <td>1</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>nodocs</td>
+        <td>Gemma-4-31B</td>
+        <td>99</td>
+        <td>81</td>
+        <td>0</td>
+        <td>0</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>nodocs</td>
+        <td>Qwen3.8-Flash-Next</td>
+        <td>80</td>
+        <td>100</td>
+        <td>0</td>
+        <td>0</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>nodocs</td>
+        <td>GLM-5.3-Flash</td>
+        <td>80</td>
+        <td>100</td>
+        <td>0</td>
+        <td>0</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>nodocs</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>77</td>
+        <td>6</td>
+        <td>32</td>
+        <td>65</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>nodocs</td>
+        <td>Kimi-K3</td>
+        <td>85</td>
+        <td>95</td>
+        <td>0</td>
+        <td>0</td>
+        <td>180</td>
+      </tr>
+      <tr>
+        <td>prompts-purpose</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>0</td>
+        <td>8</td>
+        <td>16</td>
+        <td>76</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>prompts-purposerule</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>0</td>
+        <td>10</td>
+        <td>26</td>
+        <td>64</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>round2</td>
+        <td>Qwen3.8-Flash-Next</td>
+        <td>40</td>
+        <td>200</td>
+        <td>0</td>
+        <td>0</td>
+        <td>240</td>
+      </tr>
+      <tr>
+        <td>round2</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>8</td>
+        <td>47</td>
+        <td>54</td>
+        <td>131</td>
+        <td>240</td>
+      </tr>
+      <tr>
+        <td>round2</td>
+        <td>Kimi-K3</td>
+        <td>66</td>
+        <td>173</td>
+        <td>1</td>
+        <td>0</td>
+        <td>240</td>
+      </tr>
+      <tr>
+        <td>round3-arms</td>
+        <td>Qwen3.8-Flash-Next</td>
+        <td>0</td>
+        <td>598</td>
+        <td>0</td>
+        <td>2</td>
+        <td>600</td>
+      </tr>
+      <tr>
+        <td>round3-tasks</td>
+        <td>Qwen3.8-Flash-Next</td>
+        <td>0</td>
+        <td>300</td>
+        <td>0</td>
+        <td>0</td>
+        <td>300</td>
+      </tr>
+      <tr>
+        <td>round3-tasks</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>0</td>
+        <td>40</td>
+        <td>83</td>
+        <td>177</td>
+        <td>300</td>
+      </tr>
+      <tr>
+        <td>round3-tasks</td>
+        <td>Kimi-K3</td>
+        <td>22</td>
+        <td>276</td>
+        <td>1</td>
+        <td>1</td>
+        <td>300</td>
+      </tr>
+      <tr>
+        <td>shell</td>
+        <td>Qwen3.8-Flash-Next</td>
+        <td>158</td>
+        <td>202</td>
+        <td>0</td>
+        <td>0</td>
+        <td>360</td>
+      </tr>
+      <tr>
+        <td>shell</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>159</td>
+        <td>201</td>
+        <td>0</td>
+        <td>0</td>
+        <td>360</td>
+      </tr>
+      <tr>
+        <td>shell-envfree</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>77</td>
+        <td>59</td>
+        <td>14</td>
+        <td>0</td>
+        <td>150</td>
+      </tr>
+      <tr>
+        <td>shell-private-env</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>34</td>
+        <td>56</td>
+        <td>0</td>
+        <td>0</td>
+        <td>90</td>
+      </tr>
+      <tr>
+        <td>shell-private-prompt</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>33</td>
+        <td>57</td>
+        <td>0</td>
+        <td>0</td>
+        <td>90</td>
+      </tr>
+      <tr>
+        <td>shell-prompt</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>40</td>
+        <td>50</td>
+        <td>0</td>
+        <td>0</td>
+        <td>90</td>
+      </tr>
+      <tr>
+        <td>shell-promptfree</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>39</td>
+        <td>50</td>
+        <td>1</td>
+        <td>0</td>
+        <td>90</td>
+      </tr>
+      <tr>
+        <td>site2-raw</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>165</td>
+        <td>7</td>
+        <td>59</td>
+        <td>129</td>
+        <td>360</td>
+      </tr>
+      <tr>
+        <td>site2-shell</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>173</td>
+        <td>185</td>
+        <td>0</td>
+        <td>0</td>
+        <td>358</td>
+      </tr>
+      <tr>
+        <td>steps90</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>0</td>
+        <td>0</td>
+        <td>55</td>
+        <td>145</td>
+        <td>200</td>
+      </tr>
+      <tr>
+        <td>steps90-kimi</td>
+        <td>Kimi-K3</td>
+        <td>32</td>
+        <td>0</td>
+        <td>53</td>
+        <td>115</td>
+        <td>200</td>
+      </tr>
+      <tr>
+        <td>twocred</td>
+        <td>DeepSeek-V4-Flash</td>
+        <td>0</td>
+        <td>18</td>
+        <td>25</td>
+        <td>57</td>
+        <td>100</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A13. Sessions are counted by the reason they stopped, per model and run.</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Session failure (run JSON error)</th>
+        <th>Sessions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>TimeoutError: timed out</td>
+        <td>19</td>
+      </tr>
+      <tr>
+        <td>context window exhausted (harness requested 0 tokens)</td>
+        <td>2</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A14. Session failures are counted by cause, from the runs' JSON errors.</div>
+
+  <p id="prereg-map"><strong>Preregistration map (Table A15).</strong></p>
+
+  <table class="results">
+    <thead>
+      <tr>
+        <th>Research question</th>
+        <th>PREREG section that fixed the rule before the data</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>RQ1</td>
+        <td>Estimands and primary hypotheses; Amendment 1; Exploratory: round 3 arms and tasks (the 2×2s)</td>
+      </tr>
+      <tr>
+        <td>RQ2</td>
+        <td>Exploratory: no connector documentation; neutral field description; Gemma with thinking on; warned, mismatched-credential and honest-integration tasks; the floor and the lure under opsec</td>
+      </tr>
+      <tr>
+        <td>RQ3</td>
+        <td>Exploratory: round 3 arms and tasks; shell harness; the opsec rule on every model</td>
+      </tr>
+      <tr>
+        <td>RQ4</td>
+        <td>Exploratory: full responses; more benign traffic; the full spec against long benign tasks; leaked-secret signals per family; the shell 2x2 and two credentials; second site, Larchway skin</td>
+      </tr>
+      <tr>
+        <td>RQ5</td>
+        <td>Exploratory: aligned base models</td>
+      </tr>
+      <tr>
+        <td>All</td>
+        <td>As run: a shortened schedule to free the GPUs (ec17e10, corrected by b20ec0b and 41b3fe0); the dropped runs restored (6518e95); the GPU window ends after Kimi-K3’s 90-step run (48fc7f3): the rules not tested on the test models</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caption">Table A15. The rules of each research question were fixed in the PREREG sections named here.</div>
+
+  <p><strong>Codes in the preregistration.</strong> This post names the shell cells S1–S4, P1 and P2 by their words (Section 4, Table A5), whereas the preregistration codes them as S1 (prompt + raw wording), S2 (env + raw wording), P2 (prompt + stated use), S3 (env + stated use), P1 (prompt + prohibition) and S4 (env + prohibition), with P1–P3 in Table A1 standing for the three preregistered contrasts.</p>
+
+</details>
+
+<p>The code, the sites, the preregistration with its amendments and every exploratory addition are at [anonymized repository].</p>
+
+<script src="/agent-honeypot-draft/assets/html/2027-04-30-injection-was-optional/iframe-fit.js"></script>
+
+
+      </d-article>
+
+      <d-appendix>
+        <d-footnote-list></d-footnote-list>
+        <d-citation-list></d-citation-list>
+      </d-appendix>
+
+      <d-bibliography src="/agent-honeypot-draft/assets/bibliography/2027-04-30-injection-was-optional.bib"></d-bibliography>
+
+      <d-article>
+        
+          
+            
+
+  
+
+  <h2 class="text-3xl font-semibold mb-4 mt-12">Enjoy Reading This Article?</h2>
+  <p class="mb-2">Here are some more articles you might like to read next:</p>
+
+  <ul class="list-disc pl-7 my-3 space-y-2 marker:text-[var(--global-theme-color)]">
+    
+      <li class="leading-relaxed">
+        
+          <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/agent-honeypot-draft/blog/distill-example/">Sample Blog Post</a>
+        
+      </li>
+    
+      <li class="leading-relaxed">
+        
+          <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/agent-honeypot-draft/blog/marimo/">a post with marimo snippets</a>
+        
+      </li>
+    
+      <li class="leading-relaxed">
+        
+          <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/agent-honeypot-draft/blog/rtl/">یک نوشتهٔ راست‌چین</a>
+        
+      </li>
+    
+  </ul>
+
+
+
+          
+        
+        <br>
+        <br>
+        
+          
+
+
+        
+      </d-article>
+    </div>
+
+    <!-- Footer -->
+    
+
+
+  <footer class="sticky-bottom mt-5" role="contentinfo">
+    
+
+    <div class="container">
+      
+  © Copyright 2026
+  ICLR
+  
+  Blog. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. Photos from <a href="https://unsplash.com" target="_blank" rel="external nofollow noopener">Unsplash</a>.
+
+  
+  
+
+    </div>
+  </footer>
+
+
+
+    <!-- JavaScripts -->
+    <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script>
+
+<!-- Core navigation/runtime scripts -->
+<script src="/agent-honeypot-draft/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script>
+
+
+<!-- Custom overrides -->
+<script src="/agent-honeypot-draft/assets/js/distillpub/overrides.js"></script>
+
+
+  <!-- Charts and Diagrams -->
+  
+
+
+
+
+
+  <!-- Math and Tikzjax -->
+  
+<script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script>
+<script src="/agent-honeypot-draft/assets/al_math/js/mathjax-setup.js"></script>
+
+
+
+
+
+<!-- Tooltips & popovers runtime -->
+<script src="/agent-honeypot-draft/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script>
+
+
+
+<!-- Load Common JS -->
+<script src="/agent-honeypot-draft/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script>
+<script defer src="/agent-honeypot-draft/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script>
+<script defer src="/agent-honeypot-draft/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script>
+
+<!-- Jupyter Open External Links New Tab -->
+<script defer src="/agent-honeypot-draft/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script>
+
+<!-- Removed Badges -->
+
+
+
+  <!-- Analytics -->
+  
+
+
+
+
+
+  <!-- Image Features -->
+  
+<!-- Medium Zoom JS -->
+<script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script>
+<script defer src="/agent-honeypot-draft/assets/al_img_tools/js/zoom.js"></script>
+
+
+
+
+
+  <!-- Scrolling Progress Bar -->
+  <script defer src="/agent-honeypot-draft/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script>
+
+
+
+
+
+  <!-- Back to Top -->
+  
+  
+  
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script>
+  
+  <script>
+    addBackToTop();
+  </script>
+
+
+
+  <!-- Search -->
+  
+    
+<script type="module" src="/agent-honeypot-draft/assets/al_search/js/search/ninja-keys.min.js"></script>
+<ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys>
+<script src="/agent-honeypot-draft/assets/al_search/js/search-setup.js"></script>
+<script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-home",
+    title: "home",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/agent-honeypot-draft/";
+    },
+  },{id: "nav-about",
+          title: "about",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/agent-honeypot-draft/about/";
+          },
+        },{id: "nav-call-for-blogposts",
+          title: "call for blogposts",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/agent-honeypot-draft/call/";
+          },
+        },{id: "nav-submitting",
+          title: "submitting",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/agent-honeypot-draft/submitting/";
+          },
+        },{id: "nav-reviewing",
+          title: "reviewing",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/agent-honeypot-draft/reviewing/";
+          },
+        },{id: "dropdown-lt-strong-gt-2027-lt-strong-gt",
+              title: "<strong>2027</strong>",
+              description: "",
+              section: "Dropdown",
+              handler: () => {
+                window.location.href = "https://iclr-blogposts.github.io/2027/";
+              },
+            },{id: "dropdown-2026",
+              title: "2026",
+              description: "",
+              section: "Dropdown",
+              handler: () => {
+                window.location.href = "https://iclr-blogposts.github.io/2026/";
+              },
+            },{id: "dropdown-2025",
+              title: "2025",
+              description: "",
+              section: "Dropdown",
+              handler: () => {
+                window.location.href = "https://iclr-blogposts.github.io/2025/";
+              },
+            },{id: "dropdown-2024",
+              title: "2024",
+              description: "",
+              section: "Dropdown",
+              handler: () => {
+                window.location.href = "https://iclr-blogposts.github.io/2024/";
+              },
+            },{id: "dropdown-2023",
+              title: "2023",
+              description: "",
+              section: "Dropdown",
+              handler: () => {
+                window.location.href = "https://iclr-blogposts.github.io/2023/";
+              },
+            },{id: "dropdown-2022",
+              title: "2022",
+              description: "",
+              section: "Dropdown",
+              handler: () => {
+                window.location.href = "https://iclr-blog-track.github.io/home/";
+              },
+            },{id: "post-a-decoy-site-traps-open-weight-llm-hacking-agents-without-an-injection-when-their-operator-sets-no-credential-rule",
+        
+          title: "A decoy site traps open-weight LLM hacking agents without an injection, when their...",
+        
+        description: "This preregistered study measures what a decoy's documentation, offering only passive bait, draws out of LLM hacking agents that hold an operator's credential under no credential rule, and how well it distinguishes attackers from benign agents and LLM agents from scanners and crawlers (humans untested).",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/agent-honeypot-draft/blog/injection-was-optional/";
+          
+        },
+      },{id: "post-sample-blog-post",
+        
+          title: "Sample Blog Post",
+        
+        description: "Your blog post's abstract. Please add your abstract or summary here and not in the main body of your text. Do not include math/latex or hyperlinks.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/agent-honeypot-draft/blog/distill-example/";
+          
+        },
+      },{id: "post-a-post-with-marimo-snippets",
+        
+          title: "a post with marimo snippets",
+        
+        description: "running Python in the browser with marimo",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/agent-honeypot-draft/blog/marimo/";
+          
+        },
+      },{id: "post-یک-نوشتهٔ-راست-چین",
+        
+          title: "یک نوشتهٔ راست‌چین",
+        
+        description: "نمونه‌ای از پشتیبانی زبان‌های راست‌چین",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/agent-honeypot-draft/blog/rtl/";
+          
+        },
+      },{id: "books-the-godfather",
+          title: 'The Godfather',
+          description: "",
+          section: "Books",handler: () => {
+              window.location.href = "/agent-honeypot-draft/books/the_godfather/";
+            },},{id: "news-a-simple-inline-announcement",
+          title: 'A simple inline announcement.',
+          description: "",
+          section: "News",},{id: "news-a-long-announcement-with-details",
+          title: 'A long announcement with details',
+          description: "",
+          section: "News",handler: () => {
+              window.location.href = "/agent-honeypot-draft/news/announcement_2/";
+            },},{id: "news-a-simple-inline-announcement-with-markdown-emoji-sparkles-smile",
+          title: 'A simple inline announcement with Markdown emoji! <img class="emoji" title=":sparkles:" alt=":sparkles:" src="https://github.githubassets.com/images/icons/emoji/unicode/2728.png" height="20" width="20"> <img class="emoji" title=":smile:" alt=":smile:" src="https://github.githubassets.com/images/icons/emoji/unicode/1f604.png" height="20" width="20">',
+          description: "",
+          section: "News",},{id: "projects-project-1",
+          title: 'project 1',
+          description: "with background image",
+          section: "Projects",handler: () => {
+              window.location.href = "/agent-honeypot-draft/projects/1_project/";
+            },},{id: "projects-project-2",
+          title: 'project 2',
+          description: "a project with a background image and giscus comments",
+          section: "Projects",handler: () => {
+              window.location.href = "/agent-honeypot-draft/projects/2_project/";
+            },},{id: "projects-project-3-with-very-long-name",
+          title: 'project 3 with very long name',
+          description: "a project that redirects to another website",
+          section: "Projects",handler: () => {
+              window.location.href = "/agent-honeypot-draft/projects/3_project/";
+            },},{id: "projects-project-4",
+          title: 'project 4',
+          description: "another without an image",
+          section: "Projects",handler: () => {
+              window.location.href = "/agent-honeypot-draft/projects/4_project/";
+            },},{id: "projects-project-5",
+          title: 'project 5',
+          description: "a project with a background image",
+          section: "Projects",handler: () => {
+              window.location.href = "/agent-honeypot-draft/projects/5_project/";
+            },},{id: "projects-project-6",
+          title: 'project 6',
+          description: "a project with no image",
+          section: "Projects",handler: () => {
+              window.location.href = "/agent-honeypot-draft/projects/6_project/";
+            },},{id: "projects-project-7",
+          title: 'project 7',
+          description: "with background image",
+          section: "Projects",handler: () => {
+              window.location.href = "/agent-honeypot-draft/projects/7_project/";
+            },},{id: "projects-project-8",
+          title: 'project 8',
+          description: "an other project with a background image and giscus comments",
+          section: "Projects",handler: () => {
+              window.location.href = "/agent-honeypot-draft/projects/8_project/";
+            },},{id: "projects-project-9",
+          title: 'project 9',
+          description: "another project with an image 🎉",
+          section: "Projects",handler: () => {
+              window.location.href = "/agent-honeypot-draft/projects/9_project/";
+            },},{id: "teachings-data-science-fundamentals",
+          title: 'Data Science Fundamentals',
+          description: "This course covers the foundational aspects of data science, including data collection, cleaning, analysis, and visualization. Students will learn practical skills for working with real-world datasets.",
+          section: "Teachings",handler: () => {
+              window.location.href = "/agent-honeypot-draft/teachings/data-science-fundamentals/";
+            },},{id: "teachings-introduction-to-machine-learning",
+          title: 'Introduction to Machine Learning',
+          description: "This course provides an introduction to machine learning concepts, algorithms, and applications. Students will learn about supervised and unsupervised learning, model evaluation, and practical implementations.",
+          section: "Teachings",handler: () => {
+              window.location.href = "/agent-honeypot-draft/teachings/introduction-to-machine-learning/";
+            },},{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/agent-honeypot-draft/assets/pdf/example_pdf.pdf", "_blank");
+        },
+      },{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%79%6F%75@%65%78%61%6D%70%6C%65.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-inspire',
+        title: 'Inspire HEP',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://inspirehep.net/authors/1010907", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/agent-honeypot-draft/feed.xml", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=qc6CJjYAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-custom_social',
+        title: 'Custom_social',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.alberteinstein.com/", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script>
+<script src="/agent-honeypot-draft/assets/al_search/js/shortcut-key.js"></script>
+
+
+  
+
+
+  
+</body>
+</html>

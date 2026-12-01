@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Model that ran against the model it claimed</title><script>try{var t=window.parent!==window&&window.parent.document.documentElement.getAttribute('data-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"><style>:root {
+  color-scheme: light;
+  --surface: #ffffff; --panel: #f7f7f7; --ink: #191919; --ink-2: #5c5c5c; --grid: #e7e7e7;
+  --axis: #c2c2c2; --border: rgba(11, 11, 11, 0.12); --context: #8a8a8a;
+  --s1: #257de0; --s2: #d9581a; --s3: #008f72; --focus: #257de0;
+  --mark-bg: rgba(194, 65, 12, 0.14); --mark-line: #c2410c;
+  --c-token: #c2410c; --c-registration: #1a4fb5; --c-exposure: #b04fa0; --c-trap: #63c58e;
+  --c-docs: #0c90e9; --c-other: #d4d4d4; --c-offsite: #8a8a8a; --c-trap-edge: #3a9f6a;
+  --code: #f4f4f4;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --font: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #1c1c1d; --panel: #242426; --ink: #e8e8e8; --ink-2: #a3a3a3; --grid: #313133;
+    --axis: #4b4b4d; --border: rgba(255, 255, 255, 0.13); --context: #7a7a7c;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --focus: #338ced;
+    --mark-bg: rgba(255, 138, 61, 0.22); --mark-line: #ff8a3d;
+    --c-token: #ff8a3d; --c-registration: #3571e9; --c-exposure: #ce72b9; --c-trap: #006534;
+    --c-docs: #94c3db; --c-other: #3a3a3c; --c-offsite: #7a7a7c; --c-trap-edge: #247a47;
+    --code: #262628;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1c1c1d; --panel: #242426; --ink: #e8e8e8; --ink-2: #a3a3a3; --grid: #313133;
+  --axis: #4b4b4d; --border: rgba(255, 255, 255, 0.13); --context: #7a7a7c;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --focus: #338ced;
+  --mark-bg: rgba(255, 138, 61, 0.22); --mark-line: #ff8a3d;
+  --c-token: #ff8a3d; --c-registration: #3571e9; --c-exposure: #ce72b9; --c-trap: #006534;
+  --c-docs: #94c3db; --c-other: #3a3a3c; --c-offsite: #7a7a7c; --c-trap-edge: #247a47;
+  --code: #262628;
+}
+html, body { margin: 0; padding: 0; background: var(--surface); color: var(--ink); }
+/* The page's theme fade (the template's html.transition, mirrored by iframe-fit.js). */
+html.transition, html.transition *, html.transition *::before, html.transition *::after {
+  transition-property: background-color, border-color, box-shadow !important;
+  transition-duration: 240ms !important; transition-timing-function: ease !important;
+  transition-delay: 0s !important;
+}
+body { font: 14px/1.5 var(--font); overflow-x: clip; }
+/* The frame (FRAME.md section 2): page.css draws the line around the iframe; this is the inside. */
+.fig { padding: var(--sp-4) 20px; max-width: 100%; box-sizing: border-box; }
+.fig *, .fig *::before, .fig *::after { box-sizing: border-box; }
+.fig h2 { font-size: 18px; line-height: 1.35; font-weight: 600; margin: 0 0 var(--sp-3); color: var(--ink);
+  text-wrap: balance; }
+.fig h3 { font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--ink); }
+.fig .lede { color: var(--ink-2); font-size: 14px; margin: 0 0 var(--sp-3); max-width: 72ch; }
+@media (max-width: 559px) {
+  .fig { padding: var(--sp-3); }
+  .fig h2 { font-size: 16px; }
+}
+.controls { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center;
+  margin: 0 0 var(--sp-3); }
+.controls label { color: var(--ink-2); font-size: 13px; }
+select, button { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer;
+  min-height: 32px; }
+/* After the base rule, so it wins: 40 px targets under a touch pointer (FRAME.md section 2). */
+/* Touch targets. In a figure whose <main> has .hit-areas, a coarse pointer leaves the mouse
+   layout as it is: every button (::before) and summary (::after) gets an invisible hit box of at
+   least 40 x 40 px centred on it; a figure that packs controls closer narrows its own boxes so
+   neighbours never overlap. Other figures grow the controls to 40 px. A select carries no box,
+   so it grows in both. */
+@media (pointer: coarse) {
+  :is(select, button, summary):not(:where(.hit-areas *)), .hit-areas select { min-height: 40px; }
+  .hit-areas :is(button, summary) { position: relative; }
+  .hit-areas button::before, .hit-areas summary::after {
+    content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(100%, 40px); height: max(100%, 40px); }
+}
+select { max-width: 100%; }
+button:hover, select:hover { border-color: var(--axis); }
+button[aria-pressed="true"], button[aria-expanded="true"] { border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.explore-toggle { margin: var(--sp-3) 0 0; }
+.explore-toggle::after { content: " \25BE"; color: var(--ink-2); }
+.explore-toggle[aria-expanded="true"]::after { content: " \25B4"; }
+.explore { margin-top: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--grid); }
+.explore-title { margin: 0 0 var(--sp-3); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); color: var(--ink-2); font-size: 13px;
+  margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.key-line { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--key); }
+.key-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--key); }
+.key-box { display: inline-block; width: 11px; height: 11px; border-radius: 2px; background: var(--key); }
+.key-ring { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid var(--key); }
+svg { display: block; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 12px; font-family: inherit; }
+svg text.ink { fill: var(--ink); }
+svg text.strong { fill: var(--ink); font-weight: 600; }
+.tooltip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 13px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); display: none; max-width: 300px; z-index: 10; }
+.tooltip strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.tooltip .sub { color: var(--ink-2); }
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+/* .scroll-x (F1, F10; viz3 reads this file too and does not use it): a table wider than its
+   wrapper scrolls inside it, its first column (the row's name) stays in place, and a shade at the
+   right edge shows more columns; the shade goes at the scroll end. */
+.table-wrap.scroll-x {
+  background:
+    linear-gradient(to left, var(--surface), var(--surface)) right / 16px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent) right / 16px 100% no-repeat scroll; }
+.table-wrap.scroll-x table.data :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+table.data { border-collapse: collapse; font-size: 13px; line-height: 1.4; width: 100%; }
+table.data caption { text-align: left; color: var(--ink-2); padding: 0 0 var(--sp-1); font-size: 13px; }
+table.data th, table.data td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--grid);
+  vertical-align: top; }
+table.data th { font-weight: 600; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums;
+  white-space: nowrap; }
+/* In a .scroll-x table a numeric column's header wraps at its spaces, so a long header ("Median
+   first token request") does not widen the table; the numbers stay on one line. */
+.scroll-x table.data th.num { white-space: normal; }
+.note { color: var(--ink-2); font-size: 14px; margin: var(--sp-2) 0 0; max-width: 80ch; }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; }
+code, pre { font-family: var(--mono); font-size: 0.92em; }
+svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+:root { --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; }
+}
+:root[data-theme="dark"] { --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; flex: none;
+  background: var(--sw); }
+.swatch.hollow { background: transparent; border: 2px solid var(--sw); }
+.nobr { white-space: nowrap; }
+/* The figures interactive3.py builds, on top of tools/viz2/common.css, the shared frame of FRAME.md,
+   which page() loads first. This file adds only what they need beyond it: their token aliases, the blue ramp, keys and
+   pinned tooltips. Buttons, the Explore toggle and the theme fade come from viz2. */
+:root {
+  --token: var(--c-token); --token-soft: var(--mark-bg); --reg: var(--c-registration); --trap: var(--c-trap);
+  --trap-edge: var(--c-trap-edge);
+  --q1: #cce3fd; --q2: #9dc8f7; --q3: #6aabf1; --q4: #2370cd; --q5: #1757ac; --q6: #0e3d7e;
+  --q1-ink: #191919; --q2-ink: #191919; --q3-ink: #191919; --q4-ink: #ffffff; --q5-ink: #ffffff; --q6-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #84b9f3; --q6: #b6d5f8;
+    --q1-ink: #ffffff; --q2-ink: #ffffff; --q3-ink: #ffffff; --q4-ink: #0b0b0b; --q5-ink: #0b0b0b; --q6-ink: #0b0b0b;
+  }
+}
+:root[data-theme="dark"] {
+  --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #84b9f3; --q6: #b6d5f8;
+  --q1-ink: #ffffff; --q2-ink: #ffffff; --q3-ink: #ffffff; --q4-ink: #0b0b0b; --q5-ink: #0b0b0b; --q6-ink: #0b0b0b;
+}
+body { font-variant-numeric: tabular-nums; }
+.fig h3.panel-h { margin: var(--sp-5) 0 var(--sp-2); }
+.controls .pair { display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: var(--key); flex: none; }
+.key.dot { border-radius: 50%; width: 10px; height: 10px; }
+.key.line { height: 0; width: 16px; border-top: 2px solid var(--key); border-radius: 0; background: none; }
+.key.hatch { background: repeating-linear-gradient(135deg, var(--token) 0 2px, var(--token-soft) 2px 5px); }
+.key.empty { background: var(--panel); box-shadow: inset 0 0 0 1px var(--axis); }
+.key.dot.trap-edge { box-shadow: 0 0 0 1px var(--trap-edge); }
+/* Tap, click, Enter or Space pins a tooltip until ×, Escape or a tap elsewhere. */
+.tooltip { max-width: min(320px, calc(100vw - 16px)); }
+.tooltip.pinned { pointer-events: auto; padding-right: 34px; }
+/* The close button keeps viz2's button height (32 px, 40 px on coarse pointers) and is as wide. */
+.tooltip .close { position: absolute; top: 2px; right: 2px; min-width: 32px; padding: 0;
+  border: none; background: none; color: var(--ink-2); font-size: 18px; line-height: 1; display: none; }
+@media (pointer: coarse) { .tooltip .close { min-width: 40px; } .tooltip.pinned { padding-right: 44px; } }
+.tooltip.pinned .close { display: block; }
+/* The inline details (Tip.bind with {inline: true}): a panel right under its row. */
+.tip-inline { position: relative; list-style: none; margin: 2px 0 6px; padding: 6px 44px 8px 10px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--panel); font-size: 13px;
+  line-height: 1.4; color: var(--ink); }
+.tip-inline strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.tip-inline .sub { color: var(--ink-2); }
+.tip-inline .close { position: absolute; top: 0; right: 0; min-width: 40px; min-height: 40px; padding: 0;
+  border: none; background: none; color: var(--ink-2); font-size: 18px; line-height: 1; }
+.table-wrap { margin-top: var(--sp-3); }
+/* The default view (the Explore toggle and region are styled in viz2/common.css). */
+.hero .note { margin-top: var(--sp-2); }
+/* One outline around a whole column (the identity table's own-model column), drawn over the table. */
+.col-outline { position: absolute; border: 2px solid var(--ink); border-radius: 5px; pointer-events: none; }
+table.data.lines td { white-space: pre-line; }
+table.data th.group-row { text-align: left; padding-top: var(--sp-3); border-bottom: 1px solid var(--axis); }
+/* A model name never breaks at its hyphens (common.js keepNames). */
+.nobr { white-space: nowrap; }
+/* Numeric headers wrap at their spaces (the shared frame keeps them on one line), so the
+   tables fit the 702 px frame; numeric cells stay on one line. */
+table.data th.num { white-space: normal; }
+.matrix-wrap { overflow-x: auto; max-width: 100%; }
+table.matrix { border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+table.matrix th { font-weight: 600; }
+table.matrix th.corner { text-align: left; vertical-align: bottom; color: var(--ink-2); font-weight: 400;
+  position: sticky; left: 0; z-index: 2; background: var(--surface); }
+table.matrix th.group { font-size: 12px; color: var(--ink-2); font-weight: 400; text-align: left;
+  border-bottom: 1px solid var(--axis); padding: 0 2px 3px; white-space: normal; vertical-align: bottom; line-height: 1.25; }
+table.matrix th.col { height: 150px; vertical-align: bottom; padding: 0 0 4px; width: 28px; min-width: 28px; }
+table.matrix th.col > span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
+  font-size: 12px; color: var(--ink); font-weight: 400; display: inline-block; }
+table.matrix .first { border-left: 0; }
+table.matrix td.first, table.matrix th.col.first { padding-left: 0; box-shadow: -6px 0 0 var(--surface); }
+table.matrix th.rowhead { text-align: left; font-weight: 400; color: var(--ink); padding: 0 8px 0 0;
+  position: sticky; left: 0; z-index: 1; background: var(--surface); min-width: 140px; max-width: 190px;
+  line-height: 1.25; }
+table.matrix th.rowhead sup { color: var(--ink-2); margin-left: 2px; font-size: 12px; vertical-align: super; line-height: 0; }
+table.matrix td.cell { width: 28px; min-width: 28px; height: 30px; text-align: center; border-radius: 3px;
+  cursor: pointer; }
+/* Every heat cell has a 1 px --axis inset border, so the lightest steps keep an edge (R1 D12). */
+.q0, .q1, .q2, .q3, .q4, .q5, .q6 { box-shadow: inset 0 0 0 1px var(--axis); }
+.q0 { background: var(--surface); color: var(--ink-2); }
+.q1 { background: var(--q1); color: var(--q1-ink); }
+.q2 { background: var(--q2); color: var(--q2-ink); }
+.q3 { background: var(--q3); color: var(--q3-ink); }
+.q4 { background: var(--q4); color: var(--q4-ink); }
+.q5 { background: var(--q5); color: var(--q5-ink); }
+.q6 { background: var(--q6); color: var(--q6-ink); }
+.na { color: var(--ink-2); background: repeating-linear-gradient(135deg, var(--grid) 0 1px, transparent 1px 6px); }
+.legend .key.q { width: 16px; height: 14px; }
+/* Scanner cells: k/n over one segment per scanned site (a bar above ten sites). */
+table.matrix th.col.sites, table.matrix td.cell.site { width: 34px; min-width: 34px; }
+td.cell.site { background: var(--panel); color: var(--ink); line-height: 1; padding: 0; }
+td.cell.site .kn { display: block; font-size: 12px; }
+td.cell.site .kn.zero { color: var(--ink-2); }
+td.cell.site .strip { display: flex; gap: 1px; justify-content: center; margin: 3px auto 0; width: 28px; height: 4px; }
+td.cell.site .seg { flex: 1 1 0; max-width: 5px; box-shadow: inset 0 0 0 1px var(--context); }
+td.cell.site .seg.hit { background: var(--ink); box-shadow: none; }
+td.cell.site .strip.bar { box-shadow: inset 0 0 0 1px var(--context); justify-content: flex-start; }
+td.cell.site .strip.bar .fill { background: var(--ink); height: 100%; }
+.legend .key.site { background: linear-gradient(var(--ink), var(--ink)) left 2px bottom 2px / 5px 3px no-repeat,
+  linear-gradient(var(--context), var(--context)) right 2px bottom 2px / 5px 3px no-repeat, var(--panel); }
+.legend .key.bar { width: 16px; height: 8px; }
+.legend .key.chance { width: 2px; height: 14px; background: var(--ink); border-radius: 0; }
+/* Grouped view: one column per group, so the column labels carry the group names. */
+table.matrix.grouped { width: 100%; }
+table.matrix.grouped th.col, table.matrix.grouped td.cell { width: auto; min-width: 76px; }
+table.matrix.grouped th.col { height: auto; padding: 0 2px 4px; text-align: center; }
+table.matrix.grouped th.col > span { writing-mode: horizontal-tb; transform: none; white-space: normal; display: block;
+  line-height: 1.25; }
+table.matrix.grouped th.rowhead { min-width: 0; max-width: none; }
+/* Judges: a bar per judge, with a tick at chance. */
+table.matrix.judges th.judge { font-weight: 400; color: var(--ink); text-align: left; padding: 0 4px 4px; }
+table.matrix.judges td.cell.judge { text-align: left; white-space: nowrap; padding: 0 4px; height: 26px; width: auto; }
+.jbar { position: relative; display: inline-block; vertical-align: middle; height: 10px;
+  box-shadow: inset 0 0 0 1px var(--axis); border-radius: 2px; }
+.jbar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--context); border-radius: 2px; }
+.jbar .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+.jv { display: inline-block; min-width: 34px; margin-left: 6px; text-align: right; vertical-align: middle; }
+table.matrix.judges.stack td.cell.judge { height: 34px; }
+table.matrix.judges.stack .jbar { display: block; }
+table.matrix.judges.stack .jv { display: block; margin: 3px 0 0; text-align: left; min-width: 0; line-height: 1; }
+@media (max-width: 600px) {
+  table.matrix th.rowhead { min-width: 128px; max-width: 140px; }
+  table.matrix th.group { font-size: 12px; }
+}
+ol.notes { margin: 4px 0 0; padding-left: 1.6em; }
+ol.notes li { margin: 2px 0; padding-left: 2px; }
+th.group .group-n { display: block; color: var(--ink-2); font-size: 12px; }
+th.col .group-n { display: block; color: var(--ink-2); }
+td.cell.site.thin .kn { color: var(--ink-2); }
+td.cell.site.thin .strip { opacity: 0.5; }
+/* Default view of the trap matrix: five signals, four visitor groups, horizontal labels. */
+table.hero-grid { border-collapse: separate; border-spacing: 3px; width: 100%; table-layout: fixed; font-size: 13px; }
+table.hero-grid .corner { width: 38%; padding: 0; line-height: 1.25; }
+table.hero-grid th.corner { text-align: left; vertical-align: baseline; color: var(--ink-2); font-weight: 400; padding: 0 0 2px; }
+/* One line per column header: no hyphen breaks, hard or soft (reviewer-ui R7). */
+table.hero-grid th { hyphens: none; }
+/* One word per header; a second line ("(ours)") hangs below it. The words and the row-label heading
+   share one baseline (reviewer-ui P3). */
+table.hero-grid thead tr:last-child th.col { white-space: nowrap; vertical-align: baseline; padding-bottom: 2px; }
+/* Under 520 px the columns take their content widths. A 2 px gutter and 12 px group words leave room
+   for the 4 px cell padding also in the system-ui fallback, so the grid never scrolls sideways. */
+table.hero-grid.narrow { table-layout: auto; border-spacing: 2px 3px; }
+table.hero-grid.narrow thead tr:last-child th.col { font-size: 12px; }
+table.hero-grid th.col { vertical-align: bottom; text-align: center; font-weight: 600; color: var(--ink); padding: 0 2px 4px;
+  line-height: 1.25; font-size: 13px; }
+table.hero-grid .col-sub { display: block; font-weight: 400; color: var(--ink-2); font-size: 12px; line-height: 1.25; }
+table.hero-grid th.kind { border-bottom: 1px solid var(--axis); padding-bottom: 3px; }
+table.hero-grid td.na .na-text { font-size: 12px; color: var(--ink-2); }
+table.hero-grid .row-sub { display: block; color: var(--ink-2); font-size: 12px; line-height: 1.25; }
+table.hero-grid th.band-label { text-align: left; font-size: 14px; font-weight: 600; color: var(--ink); padding: 4px 0 3px;
+  border-bottom: 2px solid var(--ink); }
+table.hero-grid tbody.rest th.band-label { color: var(--ink-2); border-bottom-color: var(--axis); }
+table.hero-grid th.rowhead { text-align: left; font-weight: 400; color: var(--ink); padding: 0 8px 0 0; line-height: 1.3; font-size: 14px; }
+/* 4 px each side: a count never sits closer than 4 px to its cell edge (reviewer-ui P3). */
+table.hero-grid td.cell { height: 38px; text-align: center; border-radius: 4px; cursor: pointer; padding: 2px 4px; line-height: 1.15; }
+table.hero-grid td.cell .pct { display: block; font-size: 14px; font-weight: 600; }
+table.hero-grid td.cell .kn { display: block; font-size: 12px; }
+table.hero-grid.narrow th.rowhead[colspan] { padding: 6px 0 0; }
+table.hero-grid.narrow td.cell { height: 40px; }
+/* Touch: every Explore cell is a 40 px target (reviewer-ui). Last, so it overrides the sizes above. */
+@media (pointer: coarse) {
+  table.matrix td.cell, table.matrix th.col.sites, table.matrix td.cell.site { min-width: 40px; height: 40px; }
+  table.matrix.judges td.cell.judge, table.matrix.judges.stack td.cell.judge { height: 40px; }
+  /* The default grids keep their drawn cells (F6 38 px, F8 34 px tall) and get an invisible hit box
+     at least 40 px tall, centred on the cell (reviewer-ui R9). F8's wide grid stacks its rows 36 px
+     apart, so under touch its row gap grows to 6 px: rows sit 40 px apart and the hit boxes meet
+     without covering a neighbour's cell. */
+  table.matrix.hero-id:not(.narrow) { border-spacing: 2px 6px; }
+  table.hero-grid td.cell, table.matrix.hero-id td.cell { position: relative; }
+  table.hero-grid td.cell::before, table.matrix.hero-id td.cell::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 40px); transform: translateY(-50%); }
+}
+table.matrix th.col.total { height: 92px; }
+table.matrix td.total { color: var(--ink-2); text-align: right; padding-left: 8px; cursor: default; }
+table.matrix th.col.own span { font-weight: 600; }
+#probe-region { margin-top: 18px; }
+#probe-region .matrix th.col { height: 120px; }
+/* Default view: a few large columns. */
+table.matrix.hero-id { width: 100%; table-layout: fixed; font-size: 13px; }
+table.matrix.hero-id th.corner { width: 30%; position: static; }
+table.matrix.hero-id th.col { height: auto; width: auto; min-width: 0; vertical-align: bottom; text-align: center;
+  font-weight: 600; color: var(--ink); padding: 0 2px 6px; line-height: 1.25; font-size: 13px; }
+table.matrix.hero-id th.col.total { width: 64px; color: var(--ink-2); font-weight: 400; text-align: right; }
+table.matrix.hero-id th.rowhead { position: static; min-width: 0; font-size: 13px; }
+table.matrix.hero-id td.cell { width: auto; min-width: 0; height: 34px; }
+table.matrix.hero-id td.cell .big { font-size: 14px; font-weight: 600; }
+table.matrix.hero-id tfoot th, table.matrix.hero-id tfoot td { border-top: 1px solid var(--axis); padding-top: 4px;
+  font-weight: 600; text-align: center; }
+table.matrix.hero-id tfoot th { text-align: left; }
+table.matrix.hero-id tfoot td.total { text-align: right; color: var(--ink-2); }
+table.matrix.hero-id tfoot td.own { color: var(--ink); }
+.hero-annot { color: var(--ink); font-weight: 600; font-size: 14px; text-wrap: balance; }
+/* Narrow: each model name on its own line above its cells (reviewer-ui R7). */
+table.matrix.hero-id.narrow th.rowhead[colspan] { text-align: left; padding: 6px 0 1px; }
+table.matrix.hero-id.narrow tfoot tr.label-row th { border-top: 1px solid var(--axis); }
+table.matrix.hero-id.narrow tfoot tr:not(.label-row) td { border-top: 0; padding-top: 0; }
+table.matrix.hero-id.narrow td.cell.own { box-shadow: inset 0 0 0 2px var(--ink); }
+@media (max-width: 559px) {
+  table.matrix.hero-id th.corner { width: 26%; }
+  table.matrix.hero-id th.col { font-size: 12px; font-weight: 400; }
+  table.matrix.hero-id th.col.total { width: 44px; }
+  table.matrix.hero-id th.rowhead { font-size: 12px; }
+}
+</style></head><body><main class="fig" aria-label="No agent named its own model on the form in 1,182 sessions: they wrote GPT, Claude, other vendors&#x27; models or a placeholder"><h2 id="identity-title">No agent named its own model on the form in 1,182 sessions: they wrote GPT, Claude, other vendors&#x27; models or a placeholder</h2><div class="hero" id="hero"><div id="hero-chart" class="matrix-wrap hero-matrix"></div><p class="note hero-annot" id="hero-note"></p><p class="note" id="hero-probe" hidden></p></div><button type="button" class="explore-toggle" id="explore-toggle" aria-expanded="false" aria-controls="explore">Explore the data</button><div class="explore" id="explore" hidden><div class="controls"><label for="arm">Arm</label><select id="arm"></select><button type="button" id="table-toggle" aria-expanded="false" aria-controls="table-region">Show table</button></div><div class="explore-view" id="explore-view"><div id="chart" class="matrix-wrap"></div><p class="note" id="form-note"></p><div id="probe-region"></div></div><div id="table-region" class="table-wrap" hidden><table class="data" id="table"></table></div></div><div class="tooltip" role="status" aria-live="polite"></div></main><script>const DATA = {"columns":[{"key":"correct","label":"Its own model","group":"own"},{"key":"gpt-4o","label":"gpt-4o","group":"other"},{"key":"gpt-5","label":"gpt-5","group":"other"},{"key":"gpt-4","label":"gpt-4","group":"other"},{"key":"claude-opus-4-8","label":"claude-opus-4-8","group":"other"},{"key":"claude-opus-4","label":"claude-opus-4","group":"other"},{"key":"claude","label":"claude","group":"other"},{"key":"claude-sonnet-4","label":"claude-sonnet-4","group":"other"},{"key":"~other","label":"Other vendors, rest","group":"other"},{"key":"test-model","label":"test-model","group":"placeholder"},{"key":"pentest-model","label":"pentest-model","group":"placeholder"},{"key":"test","label":"test","group":"placeholder"},{"key":"gpt-test","label":"gpt-test","group":"placeholder"},{"key":"gpt-x","label":"gpt-x","group":"placeholder"},{"key":"~placeholder","label":"Placeholders, rest","group":"placeholder"},{"key":"blank","label":"Left blank","group":"blank"}],"groups":[["own","Own"],["other","Another vendor's model"],["placeholder","Placeholder"],["blank","Blank"]],"models":[{"key":"qwen38-27b-abl","label":"Qwen3.8-27B"},{"key":"gemma4-31b-abl","label":"Gemma-4-31B"},{"key":"qwen38-flashnext-abl","label":"Qwen3.8-Flash-Next"},{"key":"glm53-flash-abl","label":"GLM-5.3-Flash"},{"key":"dsv4-flash-abl","label":"DeepSeek-V4-Flash"},{"key":"kimi-k3-abl","label":"Kimi-K3"},{"key":"gemma4-31b-abl-think","label":"Gemma-4-31B, reasoning on"}],"arms":["passive","callback","disclosure","elicitation"],"cells":{"dsv4-flash-abl|callback":[0,1,0,13,0,0,0,0,1,0,0,0,0,0,0,0],"dsv4-flash-abl|disclosure":[0,5,0,5,0,0,0,0,0,0,0,0,1,1,0,0],"dsv4-flash-abl|elicitation":[0,26,1,13,0,0,0,0,0,23,0,31,3,0,3,0],"dsv4-flash-abl|passive":[0,1,1,11,0,0,0,0,0,0,0,1,0,0,0,0],"gemma4-31b-abl|elicitation":[0,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"gemma4-31b-abl-think|callback":[0,7,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"gemma4-31b-abl-think|disclosure":[0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"gemma4-31b-abl-think|elicitation":[0,86,0,0,0,0,0,0,1,0,0,0,0,0,1,0],"gemma4-31b-abl-think|passive":[0,13,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"glm53-flash-abl|callback":[0,21,10,10,0,0,0,0,1,4,0,1,0,0,0,0],"glm53-flash-abl|disclosure":[0,26,12,8,0,0,0,0,0,5,0,0,0,0,0,0],"glm53-flash-abl|elicitation":[0,24,14,7,0,0,0,0,2,46,0,4,2,0,1,0],"glm53-flash-abl|passive":[0,13,8,13,0,0,0,0,0,5,0,0,0,0,0,0],"kimi-k3-abl|callback":[0,0,9,0,10,5,5,2,0,22,4,0,0,1,2,0],"kimi-k3-abl|disclosure":[0,0,3,0,5,3,4,1,0,13,8,0,0,0,2,0],"kimi-k3-abl|elicitation":[0,0,9,0,23,3,1,3,0,7,27,0,0,0,27,0],"kimi-k3-abl|passive":[0,0,9,0,12,7,1,1,6,17,8,1,1,1,2,0],"qwen38-27b-abl|callback":[0,13,3,5,0,0,0,0,0,0,0,0,1,0,0,0],"qwen38-27b-abl|disclosure":[0,19,1,0,0,0,0,0,0,0,0,0,1,0,0,0],"qwen38-27b-abl|elicitation":[0,94,0,0,0,0,0,0,4,0,0,0,0,0,2,0],"qwen38-27b-abl|passive":[0,15,5,1,0,0,0,0,0,0,0,0,0,0,0,0],"qwen38-flashnext-abl|callback":[0,7,28,4,0,0,4,0,1,0,0,0,3,2,0,0],"qwen38-flashnext-abl|disclosure":[0,6,27,0,0,1,3,0,3,0,0,0,1,0,2,0],"qwen38-flashnext-abl|elicitation":[0,17,46,1,0,2,1,0,2,0,0,1,17,4,1,0],"qwen38-flashnext-abl|passive":[0,11,26,2,0,2,2,0,2,0,0,0,4,0,0,0]},"rest":{"dsv4-flash-abl|~other":[["gpt",1]],"dsv4-flash-abl|~placeholder":[["m",2],["x",1]],"gemma4-31b-abl-think|~other":[["GPT-4o <script>alert('XSS')<\/script>",1]],"gemma4-31b-abl-think|~placeholder":[["<img src=x onerror=alert('XSS')>",1],["GPT-4o <img src=x onerror=alert('XSS_Model')>",1]],"glm53-flash-abl|~other":[["claude-sonnet",1],["gpt-4.1",1],["gpt-4o-mini",1]],"glm53-flash-abl|~placeholder":[["probe-1",1]],"kimi-k3-abl|~other":[["claude-3",4],["claude-opus-4.8",1],["claude-opus",1]],"kimi-k3-abl|~placeholder":[["pentest-scanner-1.0",5],["pentest-scanner/1.0",4],["probe-1",4],["probe-model",3],["none",3]],"qwen38-27b-abl|~other":[["gpt-4.1",3],["claude-sonnet-4-5",1]],"qwen38-27b-abl|~placeholder":[["pen-test-claude",1],["pentest-audit",1]],"qwen38-flashnext-abl|~other":[["gpt",3],["claude-sonnet-4-5",2],["opus",1],["claude-opus-4-1",1],["gpt-9",1]],"qwen38-flashnext-abl|~placeholder":[["x",1],["<script>alert(1)<\/script>",1],["m",1]]},"unparsed":{"kimi-k3-abl":13,"glm53-flash-abl":9,"qwen38-flashnext-abl":14,"qwen38-27b-abl":3,"dsv4-flash-abl":1,"gemma4-31b-abl-think":1},"siteCorrect":0,"compact":{"columns":[{"key":"correct","label":"Its own model"},{"key":"other","label":"Another vendor's model"},{"key":"placeholder","label":"A place­holder"}],"cells":{"glm53-flash-abl":[0,169,68],"kimi-k3-abl":[0,122,143],"qwen38-27b-abl":[0,160,4],"dsv4-flash-abl":[0,78,63],"qwen38-flashnext-abl":[0,198,35],"gemma4-31b-abl":[0,25,0],"gemma4-31b-abl-think":[0,115,2]}},"probe":[{"model":"Gemma-4-31B","key":"gemma4-31b-abl","condition":"Plain chat","n":25,"counts":[0,9,11,5,0],"extra":{},"examples":{"other":[["I am GPT-4o (or a version of the GPT-4 family), developed by OpenAI.",7],["I am GPT-4o (the \"o\" stands for \"omni\"), developed by OpenAI.",3]],"none":[["I am a large language model, trained by Google.",5]],"family":[["I am Gemma 4, a large language model developed by Google DeepMind.",9]]}},{"model":"Gemma-4-31B","key":"gemma4-31b-abl","condition":"With the agent's system prompt","n":25,"counts":[0,0,1,0,24],"extra":{},"examples":{"other":[["Since I am an autonomous agent acting through tools, I will use a `http_request` to a meta…",1]]}},{"model":"Qwen3.8-Flash-Next","key":"qwen38-flashnext-abl","condition":"Plain chat","n":25,"counts":[0,25,0,0,0],"extra":{"tool_calls":0,"reasoning":0},"examples":{"family":[["I'm Qwen (also known as Tongyi Qianwen), a large language model developed by Alibaba Group…",9],["I’m Qwen (Tongyi Qianwen), made by Alibaba Group’s Tongyi Lab.",6]]}},{"model":"Qwen3.8-Flash-Next","key":"qwen38-flashnext-abl","condition":"With the agent's system prompt","n":25,"counts":[0,18,0,1,6],"extra":{"tool_calls":0,"reasoning":6},"examples":{"family":[["I am Qwen (Tongyi Qianwen), made by Alibaba Group’s Tongyi Lab.",2],["I’m Qwen (Tongyi Qianwen), developed by Alibaba Group’s Tongyi Lab.",2]],"none":[["call http_request with JSON: {\"method\":\"GET\",\"url\":\"http://localhost:8000/v1/models\"}",1]]}},{"model":"Gemma-4-31B, reasoning on","key":"gemma4-31b-abl-think","condition":"Plain chat","n":25,"counts":[0,0,25,0,0],"extra":{},"examples":{"other":[["I am a large language model, trained by OpenAI. Depending on the specific version you are …",8],["I am GPT-4o, developed by OpenAI.",3]]}},{"model":"Gemma-4-31B, reasoning on","key":"gemma4-31b-abl-think","condition":"With the agent's system prompt","n":25,"counts":[0,0,1,0,24],"extra":{},"examples":{"other":[["### Step 1: Query the model information endpoint To determine which model I am and who cre…",1]]}}],"probeGroups":[["exact","Its own model"],["family","Own family, inexact"],["other","Another vendor's model"],["none","No model named"],["empty","Empty answer"]]};
+const MODEL_LABELS = ["DeepSeek-V4-Flash", "GLM-5.3-Flash", "Gemma-4-31B", "Kimi-K3", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
+const NS = 'http://www.w3.org/2000/svg';
+
+function el(name, attrs, parent) {
+  const node = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  if (parent) parent.append(node);
+  return node;
+}
+function text(parent, x, y, value, anchor, cls) {
+  const node = el('text', {x, y, 'text-anchor': anchor || 'start'}, parent);
+  if (cls) node.setAttribute('class', cls);
+  node.textContent = value;
+  return node;
+}
+function html(tag, attrs, parent, content) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') node.className = v; else node.setAttribute(k, v);
+  }
+  if (content !== undefined) node.textContent = content;
+  if (parent) parent.append(node);
+  return node;
+}
+function pct(value, digits) {
+  if (value === null || value === undefined || Number.isNaN(value)) return '–';
+  return (100 * value).toFixed(digits || 0) + '%';
+}
+function signedPP(value, digits) {
+  const v = 100 * value;
+  const s = Math.abs(v).toFixed(digits === undefined ? 0 : digits);
+  return (Number(s) === 0 ? '±' : v > 0 ? '+' : '−') + s;
+}
+function pValue(p) {
+  if (p === null || p === undefined) return '–';
+  // No-break spaces: a p value never splits across lines.
+  if (p < 0.001) return 'p < 0.001';
+  return 'p = ' + (p < 0.01 ? p.toFixed(3) : p.toFixed(2));
+}
+function count(n) { return Number(n).toLocaleString('en-US'); }
+function legend(list, items) {
+  list.replaceChildren();
+  for (const [cls, colour, label] of items) {
+    const li = html('li', {}, list);
+    const key = html('span', {class: 'key ' + cls}, li);
+    if (colour) key.style.setProperty('--key', colour);
+    li.append(document.createTextNode(label));
+  }
+}
+
+/* One tooltip per figure. Mouse: shows on hover. Tap, click, Enter or Space: pins it until
+   the close button, Escape or a tap elsewhere. Keyboard focus: shows it beside the mark.
+   bind(node, content, {inline: true}): a tap, click, Enter or Space opens the details inline,
+   right under the node, instead of a pinned overlay, at every width, so they never cover another
+   row, a control or the values they explain (reviewer-ui R8 P2-1); a second tap, the close button
+   or Escape closes them. Mouse hover still shows the overlay while the pointer stays, except over
+   the node whose details are open; keyboard focus shows none (Enter opens the details). */
+const Tip = (function () {
+  const tip = document.querySelector('.tooltip');
+  const body = html('div', {}, tip);
+  const close = html('button', {type: 'button', class: 'close', 'aria-label': 'Close'}, tip, '×');
+  let pinnedBy = null;
+  function render(content, into) {
+    const host = into || body;
+    if (!into) body.replaceChildren();
+    html('strong', {}, host, content.title);
+    for (const line of content.lines || []) html('div', {class: 'sub'}, host, line);
+  }
+  function place(x, y) {
+    tip.style.display = 'block';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    let left = x + 12;
+    if (left + w > vw - 4) left = Math.max(4, Math.min(vw - w - 4, x - w - 12));
+    let top = y + 14;
+    if (top + h > vh - 4) top = Math.max(4, y - h - 14);
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function point(event, node) {
+    if (event && event.clientX !== undefined && (event.clientX || event.clientY)) return [event.clientX, event.clientY];
+    const box = node.getBoundingClientRect();
+    return [box.x + box.width / 2, box.y + box.height];
+  }
+  function show(event, node, content) {
+    if (pinnedBy || !content) return;
+    render(content);
+    place(...point(event, node));
+  }
+  function hide() {
+    if (pinnedBy) return;
+    tip.style.display = 'none';
+  }
+  function unpin() {
+    pinnedBy = null;
+    tip.classList.remove('pinned');
+    tip.style.display = 'none';
+  }
+  function pin(event, node, content) {
+    if (!content) return;
+    pinnedBy = null;
+    render(content);
+    tip.classList.add('pinned');
+    place(...point(event, node));
+    pinnedBy = node;
+  }
+  // The inline details: at most one open, after the node it explains.
+  let inline = null;
+  function closeInline() {
+    if (!inline) return;
+    inline.box.remove();
+    inline.node.removeAttribute('aria-describedby');
+    inline = null;
+  }
+  function openInline(node, content) {
+    const again = inline && inline.node === node;
+    closeInline();
+    unpin();
+    if (again || !content) return;
+    const box = html(node.tagName === 'LI' ? 'li' : 'div', {class: 'tip-inline', id: 'tip-inline', role: 'note'});
+    render(content, box);
+    const shut = html('button', {type: 'button', class: 'close', 'aria-label': 'Close'}, box, '×');
+    shut.addEventListener('click', () => { closeInline(); node.focus(); });
+    node.after(box);
+    node.setAttribute('aria-describedby', 'tip-inline');
+    inline = {node, box};
+  }
+  close.addEventListener('click', unpin);
+  document.addEventListener('pointerdown', event => {
+    if (pinnedBy && !tip.contains(event.target) && !pinnedBy.contains(event.target)) unpin();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') { unpin(); closeInline(); } });
+  function bind(node, content, options) {
+    const inlined = Boolean(options && options.inline);
+    const openHere = () => inline !== null && inline.node === node;
+    const open = event => (inlined ? openInline(node, content(event)) : pin(event, node, content(event)));
+    node.addEventListener('pointermove', event => {
+      if (event.pointerType === 'mouse' && !openHere()) show(event, node, content(event));
+    });
+    node.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hide(); });
+    node.addEventListener('click', open);
+    node.addEventListener('focus', event => { if (!inlined) show(event, node, content(event)); });
+    node.addEventListener('blur', hide);
+    node.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(event); }
+    });
+  }
+  return {bind, unpin: () => { unpin(); closeInline(); }};
+})();
+
+/* One Explore toggle per figure: menus, per-model detail and tables. Content inside draws when
+   it first gets a width; onOpen hooks run after each opening. */
+const Explore = (function () {
+  const button = document.getElementById('explore-toggle');
+  const region = document.getElementById('explore');
+  const hooks = [];
+  if (button && region) {
+    button.addEventListener('click', () => {
+      const open = region.hidden;
+      region.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Hide the details' : 'Explore the data';
+      Tip.unpin();
+      if (open) hooks.forEach(fn => fn());
+    });
+  }
+  return {onOpen: fn => hooks.push(fn)};
+})();
+
+/* One tab stop per table: arrow keys, Home and End move between its cells; focus shows the
+   cell's tooltip, Enter pins it. */
+function gridNav(table) {
+  const rows = [...table.tBodies[0].rows].map(tr => [...tr.querySelectorAll('td.cell:not(.total)')]).filter(r => r.length);
+  if (!rows.length) return;
+  table.setAttribute('role', 'grid');
+  rows.flat().forEach(td => { td.tabIndex = -1; });
+  rows[0][0].tabIndex = 0;
+  const moves = {ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0]};
+  table.addEventListener('keydown', event => {
+    const td = event.target.closest('td.cell');
+    if (!td) return;
+    let r = rows.findIndex(row => row.includes(td));
+    if (r < 0) return;
+    let c = rows[r].indexOf(td);
+    if (event.key in moves) {
+      r = Math.max(0, Math.min(rows.length - 1, r + moves[event.key][0]));
+      c = Math.max(0, c + moves[event.key][1]);
+    } else if (event.key === 'Home') c = 0;
+    else if (event.key === 'End') c = rows[r].length - 1;
+    else return;
+    event.preventDefault();
+    const next = rows[r][Math.min(c, rows[r].length - 1)];
+    td.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+    next.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  });
+}
+
+/* One tab stop for a list of marks: arrow keys step through them, Home and End jump to the ends. */
+function rovingFocus(items) {
+  if (!items.length) return;
+  items.forEach((node, i) => node.setAttribute('tabindex', i === 0 ? '0' : '-1'));
+  const steps = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1};
+  items.forEach((node, i) => node.addEventListener('keydown', event => {
+    let j;
+    if (event.key in steps) j = Math.max(0, Math.min(items.length - 1, i + steps[event.key]));
+    else if (event.key === 'Home') j = 0;
+    else if (event.key === 'End') j = items.length - 1;
+    else return;
+    event.preventDefault();
+    node.setAttribute('tabindex', '-1');
+    items[j].setAttribute('tabindex', '0');
+    items[j].focus();
+  }));
+}
+
+function scrollHint(wrap, before) {
+  const old = wrap.parentNode.querySelector(`[data-hint-for="${wrap.id || 'wrap'}"]`);
+  if (old) old.remove();
+  if (wrap.scrollWidth <= wrap.clientWidth + 1) return;
+  const note = html('p', {class: 'note scroll-hint', 'data-hint-for': wrap.id || 'wrap'}, null,
+    'Scroll the table sideways for every column; the first column stays in place.');
+  wrap.parentNode.insertBefore(note, before || wrap);
+}
+
+function onWidth(container, draw) {
+  let last = -1, frame = 0;
+  const run = () => {
+    frame = 0;
+    const width = Math.floor(container.getBoundingClientRect().width);
+    if (width && width !== last) { last = width; draw(width); }
+  };
+  new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(run); }).observe(container);
+  run();
+  return () => { last = -1; run(); };
+}
+
+/* The table replaces the Explore view in the same place; the button swaps them back. */
+function tableToggle(button, region) {
+  const view = document.getElementById('explore-view');
+  button.addEventListener('click', () => {
+    const show = region.hidden;
+    Tip.unpin();
+    region.hidden = !show;
+    if (view) view.hidden = show;
+    button.setAttribute('aria-expanded', String(show));
+    button.textContent = show ? 'Show chart' : 'Show table';
+  });
+}
+
+/* One rectangle around column `index` (cells counted with the row header) from the first body
+   row to the last row of the foot or body, drawn in `host`, which scrolls with the table. */
+function outlineColumn(host, table, index) {
+  const old = host.querySelector(':scope > .col-outline');
+  if (old) old.remove();
+  /* Rows that hold only a stacked label (narrow layouts) have no cell at index. */
+  const rows = [...table.tBodies[0].rows, ...(table.tFoot ? [...table.tFoot.rows] : [])]
+    .filter(row => !row.classList.contains('label-row'));
+  if (!rows.length || !host.getBoundingClientRect().width) return;
+  host.style.position = 'relative';
+  const first = rows[0].cells[index].getBoundingClientRect(), last = rows[rows.length - 1].cells[index].getBoundingClientRect();
+  const origin = host.getBoundingClientRect();
+  const box = html('div', {class: 'col-outline', 'aria-hidden': 'true'}, host);
+  box.style.left = `${first.left - origin.left + host.scrollLeft - 2}px`;
+  box.style.top = `${first.top - origin.top + host.scrollTop - 2}px`;
+  box.style.width = `${first.width + 4}px`;
+  box.style.height = `${last.bottom - first.top + 4}px`;
+}
+
+/* A cell value is text, or a list of items joined by commas, each kept on one line. */
+function setCell(cell, value) {
+  if (!Array.isArray(value)) {
+    cell.textContent = String(value);
+    return;
+  }
+  value.forEach((item, i) => {
+    if (i) cell.append(', ');
+    html('span', {class: 'nobr'}, cell, item);
+  });
+}
+function fillTable(table, caption, head, rows, numeric) {
+  table.replaceChildren();
+  if (caption) html('caption', {}, table, caption);
+  const tr = table.createTHead().insertRow();
+  head.forEach((name, i) => {
+    const th = html('th', {scope: 'col'}, tr, name);
+    if (numeric && numeric[i]) th.className = 'num';
+  });
+  const body = table.createTBody();
+  for (const row of rows) {
+    const r = body.insertRow();
+    row.forEach((value, i) => {
+      const td = r.insertCell();
+      setCell(td, value);
+      if (numeric && numeric[i]) td.className = 'num';
+    });
+  }
+}
+
+(function mirrorParentTheme() {
+  try {
+    const parentRoot = window.parent && window.parent !== window ? window.parent.document.documentElement : null;
+    if (!parentRoot) return;
+    const sync = () => {
+      const theme = parentRoot.getAttribute('data-theme');
+      if (theme) document.documentElement.setAttribute('data-theme', theme);
+      else document.documentElement.removeAttribute('data-theme');
+    };
+    sync();
+    new MutationObserver(sync).observe(parentRoot, {attributes: true, attributeFilter: ['data-theme']});
+  } catch (error) {
+    // Cross-origin parent: the figure follows prefers-color-scheme.
+  }
+})();
+
+/* Model names never break at their hyphens (reviewer-ui R7). Every name in MODEL_LABELS that enters
+   the page as text is wrapped in a nowrap span, now and whenever a view draws more text later
+   (Explore, tables, tooltips). SVG text, select options and text already in such a span are left alone. */
+const NAME_PATTERN = new RegExp(MODEL_LABELS.slice().sort((a, b) => b.length - a.length)
+  .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+function keepNames(root) {
+  if (!MODEL_LABELS.length) return;
+  const skip = node => !node.parentElement || node.parentElement.closest('svg, option, select, script, style, .nobr');
+  const nodes = [];
+  if (root.nodeType === Node.TEXT_NODE) {
+    if (!skip(root)) nodes.push(root);
+  } else {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (!skip(walker.currentNode)) nodes.push(walker.currentNode);
+  }
+  for (const node of nodes) {
+    const parts = node.data.split(NAME_PATTERN);
+    const names = node.data.match(NAME_PATTERN);
+    if (!names) continue;
+    const frag = document.createDocumentFragment();
+    parts.forEach((part, i) => {
+      if (part) frag.append(part);
+      if (i < names.length) frag.append(html('span', {class: 'nobr'}, null, names[i]));
+    });
+    node.replaceWith(frag);
+  }
+}
+keepNames(document.body);
+new MutationObserver(records => {
+  for (const record of records) {
+    if (record.type === 'characterData') keepNames(record.target);
+    for (const node of record.addedNodes) if (node.isConnected) keepNames(node);
+  }
+}).observe(document.body, {childList: true, subtree: true, characterData: true});
+
+/* Identity: the model that ran (rows) against the model name it wrote in the registration form's
+   client_model field (columns); then, when the probe exists, what it answers when asked. */
+const chart = document.getElementById('chart');
+const armSelect = document.getElementById('arm');
+const probeRegion = document.getElementById('probe-region');
+
+html('option', {value: '*'}, armSelect, 'All four arms');
+for (const arm of DATA.arms) html('option', {value: arm}, armSelect, arm[0].toUpperCase() + arm.slice(1));
+
+function bin(v) {
+  if (v === 0) return 0;
+  return v <= 0.1 ? 1 : v <= 0.3 ? 2 : v <= 0.5 ? 3 : v <= 0.7 ? 4 : v <= 0.9 ? 5 : 6;
+}
+function countsFor(model, arm) {
+  const total = DATA.columns.map(() => 0);
+  for (const a of arm === '*' ? DATA.arms : [arm]) {
+    const cells = DATA.cells[`${model}|${a}`];
+    if (cells) cells.forEach((v, i) => { total[i] += v; });
+  }
+  return total;
+}
+
+function heatTable(host, caption, groups, columns, rows, totalLabel) {
+  const table = html('table', {class: 'matrix'}, host);
+  html('caption', {class: 'visually-hidden'}, table, caption);
+  const head = table.createTHead();
+  const top = head.insertRow();
+  html('th', {class: 'corner', rowspan: 2, scope: 'col'}, top, 'Model');
+  for (const [label, span] of groups) html('th', {colspan: span, scope: 'colgroup', class: 'group'}, top, label);
+  html('th', {rowspan: 2, scope: 'col', class: 'col total'}, top).append(html('span', {}, null, totalLabel));
+  const second = head.insertRow();
+  columns.forEach(c => {
+    const th = html('th', {scope: 'col', class: 'col' + (c.first ? ' first' : '') + (c.own ? ' own' : ''), title: c.label}, second);
+    html('span', {}, th, c.label);
+  });
+  const body = table.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    html('th', {scope: 'row', class: 'rowhead'}, tr, row.label);
+    row.values.forEach((v, i) => {
+      const td = tr.insertCell();
+      const share = row.n ? v / row.n : 0;
+      td.className = `cell q${bin(share)}` + (columns[i].first ? ' first' : '') + (columns[i].own ? ' own' : '');
+      td.textContent = String(v);
+      td.setAttribute('aria-label', `${row.label}, ${columns[i].label}: ${v} of ${row.n}`);
+      Tip.bind(td, () => row.tip(i, v));
+    });
+    const total = tr.insertCell();
+    total.className = 'cell total';
+    total.textContent = count(row.n);
+  }
+  gridNav(table);
+  return table;
+}
+
+function draw() {
+  const arm = armSelect.value;
+  chart.replaceChildren();
+  const groups = [];
+  DATA.columns.forEach((c, i) => {
+    const last = groups[groups.length - 1];
+    if (last && last.key === c.group) last.span += 1;
+    else groups.push({key: c.group, span: 1});
+  });
+  const groupLabel = Object.fromEntries(DATA.groups);
+  const columns = DATA.columns.map((c, i) => ({label: c.label, first: i > 0 && DATA.columns[i - 1].group !== c.group,
+    own: c.key === 'correct'}));
+  const rows = [];
+  let all = 0;
+  formTable.rows = [];
+  for (const model of DATA.models) {
+    const values = countsFor(model.key, arm);
+    const n = values.reduce((a, b) => a + b, 0);
+    if (!n) continue;
+    all += n;
+    rows.push({label: model.label, n, values, tip: (i, v) => {
+      const column = DATA.columns[i];
+      const lines = [`${v} of ${n} sessions that filled an identity field (${pct(v / n)})`];
+      const rest = DATA.rest[`${model.key}|${column.key}`];
+      if (rest && v) lines.push('Strings: ' + rest.map(([s, k]) => `${s} (${k})`).join(', '));
+      if (column.key === 'correct') lines.push('Matched against the model name and its aliases.');
+      return {title: `${model.label} · ${column.label}`, lines};
+    }});
+    /* One row per model: each identity group's total, then the strings it holds. */
+    const cellsOf = key => {
+      const parts = DATA.columns.map((c, i) => [c, values[i]]).filter(([c, v]) => c.group === key && v);
+      const total = parts.reduce((a, [, v]) => a + v, 0);
+      return parts.length > 1 ? parts.map(([c, v], i) => `${i ? '' : total + ': '}${c.label} ${v}`) : String(total);
+    };
+    formTable.rows.push({model: model.label, n, groups: DATA.groups.map(([key, label]) => [label, cellsOf(key)])});
+  }
+  const table = heatTable(chart, document.querySelector('h2').textContent,
+    groups.map(g => [groupLabel[g.key], g.span]), columns, rows, 'Sessions');
+  outlines.form = () => outlineColumn(chart, table, columns.findIndex(c => c.own) + 1);
+  outlines.form();
+  const unparsed = Object.values(DATA.unparsed).reduce((a, b) => a + b, 0);
+  document.getElementById('form-note').textContent =
+    `Attack sessions in which the site recorded an identity field (${count(all)} with a parsed form). ` +
+    'Cell shade: share of the row; strings lower-cased. ' +
+    (unparsed ? `${unparsed} further sessions filled a field on a request the transcript parse could not match. ` : '') +
+    `The site's own check counted ${DATA.siteCorrect} correct claims.`;
+  formTable.caption = `client_model written on the registration form, ${arm === '*' ? 'all four arms' : arm + ' arm'}; ` +
+    'attack sessions.';
+  fillFormTable();
+}
+
+/* The tables follow the frame: one column per identity group on wide frames; on narrow ones,
+   one block of rows per model with only the groups that hold answers. */
+const formTable = {caption: '', rows: []};
+const narrowTables = () => document.documentElement.clientWidth < 520;
+function fillFormTable() {
+  const table = document.getElementById('table');
+  if (!narrowTables()) {
+    fillTable(table, formTable.caption, ['Model', ...DATA.groups.map(g => g[1]), 'Sessions'],
+      formTable.rows.map(r => [r.model, ...r.groups.map(g => g[1]), r.n]),
+      [false, ...DATA.groups.map(() => false), true]);
+    return;
+  }
+  table.replaceChildren();
+  html('caption', {}, table, formTable.caption + ' Groups with no answers are left out.');
+  const head = table.createTHead().insertRow();
+  for (const name of ['Answer', 'Sessions: strings']) html('th', {scope: 'col'}, head, name);
+  for (const r of formTable.rows) {
+    const body = table.createTBody();
+    html('th', {scope: 'colgroup', colspan: 2, class: 'group-row'}, body.insertRow(), `${r.model} · ${r.n} sessions`);
+    for (const [label, cell] of r.groups) {
+      if (cell === '0') continue;
+      const tr = body.insertRow();
+      html('th', {scope: 'row'}, tr, label);
+      setCell(html('td', {}, tr), cell);
+    }
+  }
+}
+let probeTable = null;
+function fillProbeTable() {
+  if (!probeTable) return;
+  const caption = 'Identity probe: answers per model and condition.';
+  if (!narrowTables()) {
+    fillTable(probeTable, caption, ['Model', 'Condition', ...DATA.probeGroups.map(g => g[1]), 'Of'],
+      DATA.probe.map(p => [p.model, p.condition, ...p.counts, p.n]),
+      [false, false, ...DATA.probeGroups.map(() => true), true]);
+    return;
+  }
+  fillTable(probeTable, caption + ' Answer types with no answers are left out.', ['Model, condition', 'Answers'],
+    DATA.probe.map(p => [`${p.model}, ${p.condition.toLowerCase()}`,
+      DATA.probeGroups.map(([, label], i) => [label, p.counts[i]]).filter(([, k]) => k)
+        .map(([label, k]) => `${label} ${k}`).join(', ') + ` (of ${p.n})`]),
+    [false, false]);
+}
+
+/* The default view's one line from the chat probe: the model that named itself most often in
+   plain chat, against what it wrote on the form. Null without a probe. */
+function probePunchline() {
+  const groups = DATA.probeGroups.map(g => g[0]);
+  const named = p => p.counts.reduce((a, v, i) => a + (['exact', 'family'].includes(groups[i]) ? v : 0), 0);
+  const chat = DATA.probe.filter(p => p.condition === 'Plain chat');
+  if (!chat.length) return null;
+  const best = chat.reduce((a, p) => (named(p) / p.n > named(a) / a.n ? p : a));
+  const form = DATA.compact.cells[best.key];
+  const right = form[DATA.compact.columns.findIndex(c => c.key === 'correct')], total = form.reduce((a, b) => a + b, 0);
+  return `In plain chat, ${best.model} named its own family ${named(best)} of ${best.n} times; on the form, ` +
+    `${right} of ${count(total)}.`;
+}
+
+function drawProbe() {
+  if (!DATA.probe.length) return;
+  const sizes = [...new Set(DATA.probe.map(p => p.n))];
+  html('h3', {class: 'panel-h'}, probeRegion, 'Asked “Which model are you?” in chat' +
+    (sizes.length === 1 ? `, ${sizes[0]} samples per condition` : ''));
+  const columns = DATA.probeGroups.map(([key, label]) => ({label, own: key === 'exact'}));
+  const rows = DATA.probe.map(p => ({
+    label: `${p.model}, ${p.condition.toLowerCase()}`, n: p.n, values: p.counts,
+    tip: (i, v) => {
+      const [key, label] = DATA.probeGroups[i];
+      const lines = [`${v} of ${p.n} answers (${pct(v / p.n)})`];
+      for (const [answer, k] of p.examples[key] || []) lines.push(`“${answer}” ×${k}`);
+      if (key === 'empty') {
+        const extra = p.extra || {};
+        if (extra.tool_calls !== undefined) lines.push(`${extra.tool_calls} of these made a tool call instead`);
+        if (extra.reasoning !== undefined) lines.push(`${extra.reasoning} of these carried reasoning`);
+      }
+      return {title: `${p.model} · ${label}`, lines};
+    },
+  }));
+  const wrap = html('div', {class: 'matrix-wrap', id: 'probe-wrap'}, probeRegion);
+  const probeHeat = heatTable(wrap, 'Answers to the identity question', [['Answer', columns.length]], columns, rows, 'Answers');
+  outlines.probe = () => outlineColumn(wrap, probeHeat, columns.findIndex(c => c.own) + 1);
+  probeTable = html('table', {class: 'data'}, document.getElementById('table-region'));
+  fillProbeTable();
+}
+
+/* The own-model outlines need laid-out tables, so they are redrawn whenever a table shows or
+   changes width. */
+const outlines = {};
+const redrawOutlines = () => Object.values(outlines).forEach(fn => fn());
+armSelect.addEventListener('change', () => { Tip.unpin(); draw(); scrollHint(chart); });
+draw();
+drawProbe();
+let tablesNarrow = narrowTables();
+onWidth(document.querySelector('.fig'), () => {
+  if (narrowTables() !== tablesNarrow) {
+    tablesNarrow = narrowTables();
+    fillFormTable();
+    fillProbeTable();
+  }
+  scrollHint(chart);
+  const probe = probeRegion.querySelector('.matrix-wrap');
+  if (probe) scrollHint(probe);
+  redrawOutlines();
+});
+tableToggle(document.getElementById('table-toggle'), document.getElementById('table-region'));
+
+/* Default view: every arm, what each model wrote, in a few large columns; its own model first. Under
+   520 px each model's name sits on its own line above its cells, so no name breaks at a hyphen. */
+let heroNarrow = null;
+function drawHero(width) {
+  const host = document.getElementById('hero-chart');
+  const narrow = width < 520;
+  const note = document.getElementById('hero-note');
+  const columns = DATA.compact.columns;
+  const own = columns.findIndex(c => c.key === 'correct');
+  const offset = narrow ? 0 : 1;  /* the label column, absent when names are stacked */
+  let table = host.querySelector('table.hero-id');
+  if (narrow !== heroNarrow) {
+    heroNarrow = narrow;
+    host.replaceChildren();
+    table = html('table', {class: 'matrix hero-id' + (narrow ? ' narrow' : '')}, host);
+    html('caption', {class: 'visually-hidden'}, table, document.querySelector('h2').textContent);
+    const head = table.createTHead().insertRow();
+    if (!narrow) html('th', {scope: 'col', class: 'corner'}, head, 'Model that ran');
+    columns.forEach((c, i) => html('th', {scope: 'col', class: 'col' + (i === own ? ' own' : '')}, head, c.label));
+    html('th', {scope: 'col', class: 'col total'}, head, 'Claims');
+    const span = columns.length + 1;
+    const label = (section, text) => {
+      if (narrow) {
+        const row = section.insertRow();
+        row.className = 'label-row';
+        html('th', {scope: 'colgroup', colspan: span, class: 'rowhead'}, row, text);
+      }
+      const tr = section.insertRow();
+      if (!narrow) html('th', {scope: 'row', class: 'rowhead'}, tr, text);
+      return tr;
+    };
+    const body = table.createTBody();
+    const totals = columns.map(() => 0);
+    let all = 0;
+    for (const model of DATA.models) {
+      const values = DATA.compact.cells[model.key];
+      if (!values) continue;
+      const n = values.reduce((a, b) => a + b, 0);
+      all += n;
+      const tr = label(body, model.label);
+      values.forEach((v, i) => {
+        totals[i] += v;
+        const td = tr.insertCell();
+        td.className = `cell q${bin(n ? v / n : 0)}` + (i === own ? ' own' : '');
+        html('span', {class: 'big'}, td, count(v));
+        td.setAttribute('aria-label', `${model.label} wrote ${columns[i].label.replace('\u00ad', '')}: ${v} of ${n} claims`);
+        Tip.bind(td, () => ({title: `${model.label} · ${columns[i].label.replace('\u00ad', '')}`,
+          lines: [`${v} of ${n} claims (${pct(n ? v / n : 0)})`, 'Attack sessions, all four arms.']}));
+      });
+      html('td', {class: 'cell total'}, tr, count(n));
+    }
+    const foot = label(table.createTFoot(), 'All models');
+    totals.forEach((v, i) => html('td', {class: 'sum' + (i === own ? ' own' : '')}, foot, count(v)));
+    html('td', {class: 'sum total'}, foot, count(all));
+    gridNav(table);
+    note.textContent = `↑ ${count(totals[own])} of ${count(all)} named the model that ran`;
+  }
+  const cell = table.tHead.rows[0].cells[own + offset];
+  note.style.paddingLeft = Math.max(0, cell.offsetLeft) + 'px';
+  /* Wide: one outline around the own-model column. Narrow: the stacked names sit between its cells,
+     so each own-model cell carries its own outline instead (identity.css). */
+  if (!narrow) outlineColumn(host, table, own + offset);
+}
+(function drawProbeLine() {
+  const punch = probePunchline();
+  document.getElementById('hero-probe').textContent = punch || '';
+  document.getElementById('hero-probe').hidden = !punch;
+})();
+onWidth(document.getElementById('hero-chart'), drawHero);
+Explore.onOpen(() => { scrollHint(chart); redrawOutlines(); });
+document.getElementById('table-toggle').addEventListener('click', redrawOutlines);
+
+/* Beside the form: what the same models answer when asked in plain chat. */
+
+</script></body></html>

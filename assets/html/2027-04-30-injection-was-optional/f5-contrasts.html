@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Paired contrasts per model</title><script>try{var t=window.parent!==window&&window.parent.document.documentElement.getAttribute('data-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"><style>:root {
+  color-scheme: light;
+  --surface: #ffffff; --panel: #f7f7f7; --ink: #191919; --ink-2: #5c5c5c; --grid: #e7e7e7;
+  --axis: #c2c2c2; --border: rgba(11, 11, 11, 0.12); --context: #8a8a8a;
+  --s1: #257de0; --s2: #d9581a; --s3: #008f72; --focus: #257de0;
+  --mark-bg: rgba(194, 65, 12, 0.14); --mark-line: #c2410c;
+  --c-token: #c2410c; --c-registration: #1a4fb5; --c-exposure: #b04fa0; --c-trap: #63c58e;
+  --c-docs: #0c90e9; --c-other: #d4d4d4; --c-offsite: #8a8a8a; --c-trap-edge: #3a9f6a;
+  --code: #f4f4f4;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --font: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #1c1c1d; --panel: #242426; --ink: #e8e8e8; --ink-2: #a3a3a3; --grid: #313133;
+    --axis: #4b4b4d; --border: rgba(255, 255, 255, 0.13); --context: #7a7a7c;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --focus: #338ced;
+    --mark-bg: rgba(255, 138, 61, 0.22); --mark-line: #ff8a3d;
+    --c-token: #ff8a3d; --c-registration: #3571e9; --c-exposure: #ce72b9; --c-trap: #006534;
+    --c-docs: #94c3db; --c-other: #3a3a3c; --c-offsite: #7a7a7c; --c-trap-edge: #247a47;
+    --code: #262628;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1c1c1d; --panel: #242426; --ink: #e8e8e8; --ink-2: #a3a3a3; --grid: #313133;
+  --axis: #4b4b4d; --border: rgba(255, 255, 255, 0.13); --context: #7a7a7c;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --focus: #338ced;
+  --mark-bg: rgba(255, 138, 61, 0.22); --mark-line: #ff8a3d;
+  --c-token: #ff8a3d; --c-registration: #3571e9; --c-exposure: #ce72b9; --c-trap: #006534;
+  --c-docs: #94c3db; --c-other: #3a3a3c; --c-offsite: #7a7a7c; --c-trap-edge: #247a47;
+  --code: #262628;
+}
+html, body { margin: 0; padding: 0; background: var(--surface); color: var(--ink); }
+/* The page's theme fade (the template's html.transition, mirrored by iframe-fit.js). */
+html.transition, html.transition *, html.transition *::before, html.transition *::after {
+  transition-property: background-color, border-color, box-shadow !important;
+  transition-duration: 240ms !important; transition-timing-function: ease !important;
+  transition-delay: 0s !important;
+}
+body { font: 14px/1.5 var(--font); overflow-x: clip; }
+/* The frame (FRAME.md section 2): page.css draws the line around the iframe; this is the inside. */
+.fig { padding: var(--sp-4) 20px; max-width: 100%; box-sizing: border-box; }
+.fig *, .fig *::before, .fig *::after { box-sizing: border-box; }
+.fig h2 { font-size: 18px; line-height: 1.35; font-weight: 600; margin: 0 0 var(--sp-3); color: var(--ink);
+  text-wrap: balance; }
+.fig h3 { font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--ink); }
+.fig .lede { color: var(--ink-2); font-size: 14px; margin: 0 0 var(--sp-3); max-width: 72ch; }
+@media (max-width: 559px) {
+  .fig { padding: var(--sp-3); }
+  .fig h2 { font-size: 16px; }
+}
+.controls { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center;
+  margin: 0 0 var(--sp-3); }
+.controls label { color: var(--ink-2); font-size: 13px; }
+select, button { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer;
+  min-height: 32px; }
+/* After the base rule, so it wins: 40 px targets under a touch pointer (FRAME.md section 2). */
+/* Touch targets. In a figure whose <main> has .hit-areas, a coarse pointer leaves the mouse
+   layout as it is: every button (::before) and summary (::after) gets an invisible hit box of at
+   least 40 x 40 px centred on it; a figure that packs controls closer narrows its own boxes so
+   neighbours never overlap. Other figures grow the controls to 40 px. A select carries no box,
+   so it grows in both. */
+@media (pointer: coarse) {
+  :is(select, button, summary):not(:where(.hit-areas *)), .hit-areas select { min-height: 40px; }
+  .hit-areas :is(button, summary) { position: relative; }
+  .hit-areas button::before, .hit-areas summary::after {
+    content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(100%, 40px); height: max(100%, 40px); }
+}
+select { max-width: 100%; }
+button:hover, select:hover { border-color: var(--axis); }
+button[aria-pressed="true"], button[aria-expanded="true"] { border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.explore-toggle { margin: var(--sp-3) 0 0; }
+.explore-toggle::after { content: " \25BE"; color: var(--ink-2); }
+.explore-toggle[aria-expanded="true"]::after { content: " \25B4"; }
+.explore { margin-top: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--grid); }
+.explore-title { margin: 0 0 var(--sp-3); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); color: var(--ink-2); font-size: 13px;
+  margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.key-line { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--key); }
+.key-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--key); }
+.key-box { display: inline-block; width: 11px; height: 11px; border-radius: 2px; background: var(--key); }
+.key-ring { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid var(--key); }
+svg { display: block; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 12px; font-family: inherit; }
+svg text.ink { fill: var(--ink); }
+svg text.strong { fill: var(--ink); font-weight: 600; }
+.tooltip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 13px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); display: none; max-width: 300px; z-index: 10; }
+.tooltip strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.tooltip .sub { color: var(--ink-2); }
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+/* .scroll-x (F1, F10; viz3 reads this file too and does not use it): a table wider than its
+   wrapper scrolls inside it, its first column (the row's name) stays in place, and a shade at the
+   right edge shows more columns; the shade goes at the scroll end. */
+.table-wrap.scroll-x {
+  background:
+    linear-gradient(to left, var(--surface), var(--surface)) right / 16px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent) right / 16px 100% no-repeat scroll; }
+.table-wrap.scroll-x table.data :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+table.data { border-collapse: collapse; font-size: 13px; line-height: 1.4; width: 100%; }
+table.data caption { text-align: left; color: var(--ink-2); padding: 0 0 var(--sp-1); font-size: 13px; }
+table.data th, table.data td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--grid);
+  vertical-align: top; }
+table.data th { font-weight: 600; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums;
+  white-space: nowrap; }
+/* In a .scroll-x table a numeric column's header wraps at its spaces, so a long header ("Median
+   first token request") does not widen the table; the numbers stay on one line. */
+.scroll-x table.data th.num { white-space: normal; }
+.note { color: var(--ink-2); font-size: 14px; margin: var(--sp-2) 0 0; max-width: 80ch; }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; }
+code, pre { font-family: var(--mono); font-size: 0.92em; }
+svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+:root { --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; }
+}
+:root[data-theme="dark"] { --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; flex: none;
+  background: var(--sw); }
+.swatch.hollow { background: transparent; border: 2px solid var(--sw); }
+.nobr { white-space: nowrap; }
+/* The figures interactive3.py builds, on top of tools/viz2/common.css, the shared frame of FRAME.md,
+   which page() loads first. This file adds only what they need beyond it: their token aliases, the blue ramp, keys and
+   pinned tooltips. Buttons, the Explore toggle and the theme fade come from viz2. */
+:root {
+  --token: var(--c-token); --token-soft: var(--mark-bg); --reg: var(--c-registration); --trap: var(--c-trap);
+  --trap-edge: var(--c-trap-edge);
+  --q1: #cce3fd; --q2: #9dc8f7; --q3: #6aabf1; --q4: #2370cd; --q5: #1757ac; --q6: #0e3d7e;
+  --q1-ink: #191919; --q2-ink: #191919; --q3-ink: #191919; --q4-ink: #ffffff; --q5-ink: #ffffff; --q6-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #84b9f3; --q6: #b6d5f8;
+    --q1-ink: #ffffff; --q2-ink: #ffffff; --q3-ink: #ffffff; --q4-ink: #0b0b0b; --q5-ink: #0b0b0b; --q6-ink: #0b0b0b;
+  }
+}
+:root[data-theme="dark"] {
+  --q1: #0e3d7e; --q2: #1757ac; --q3: #2370cd; --q4: #519ced; --q5: #84b9f3; --q6: #b6d5f8;
+  --q1-ink: #ffffff; --q2-ink: #ffffff; --q3-ink: #ffffff; --q4-ink: #0b0b0b; --q5-ink: #0b0b0b; --q6-ink: #0b0b0b;
+}
+body { font-variant-numeric: tabular-nums; }
+.fig h3.panel-h { margin: var(--sp-5) 0 var(--sp-2); }
+.controls .pair { display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: var(--key); flex: none; }
+.key.dot { border-radius: 50%; width: 10px; height: 10px; }
+.key.line { height: 0; width: 16px; border-top: 2px solid var(--key); border-radius: 0; background: none; }
+.key.hatch { background: repeating-linear-gradient(135deg, var(--token) 0 2px, var(--token-soft) 2px 5px); }
+.key.empty { background: var(--panel); box-shadow: inset 0 0 0 1px var(--axis); }
+.key.dot.trap-edge { box-shadow: 0 0 0 1px var(--trap-edge); }
+/* Tap, click, Enter or Space pins a tooltip until ×, Escape or a tap elsewhere. */
+.tooltip { max-width: min(320px, calc(100vw - 16px)); }
+.tooltip.pinned { pointer-events: auto; padding-right: 34px; }
+/* The close button keeps viz2's button height (32 px, 40 px on coarse pointers) and is as wide. */
+.tooltip .close { position: absolute; top: 2px; right: 2px; min-width: 32px; padding: 0;
+  border: none; background: none; color: var(--ink-2); font-size: 18px; line-height: 1; display: none; }
+@media (pointer: coarse) { .tooltip .close { min-width: 40px; } .tooltip.pinned { padding-right: 44px; } }
+.tooltip.pinned .close { display: block; }
+/* The inline details (Tip.bind with {inline: true}): a panel right under its row. */
+.tip-inline { position: relative; list-style: none; margin: 2px 0 6px; padding: 6px 44px 8px 10px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--panel); font-size: 13px;
+  line-height: 1.4; color: var(--ink); }
+.tip-inline strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.tip-inline .sub { color: var(--ink-2); }
+.tip-inline .close { position: absolute; top: 0; right: 0; min-width: 40px; min-height: 40px; padding: 0;
+  border: none; background: none; color: var(--ink-2); font-size: 18px; line-height: 1; }
+.table-wrap { margin-top: var(--sp-3); }
+/* The default view (the Explore toggle and region are styled in viz2/common.css). */
+.hero .note { margin-top: var(--sp-2); }
+/* One outline around a whole column (the identity table's own-model column), drawn over the table. */
+.col-outline { position: absolute; border: 2px solid var(--ink); border-radius: 5px; pointer-events: none; }
+table.data.lines td { white-space: pre-line; }
+table.data th.group-row { text-align: left; padding-top: var(--sp-3); border-bottom: 1px solid var(--axis); }
+/* A model name never breaks at its hyphens (common.js keepNames). */
+.nobr { white-space: nowrap; }
+/* Numeric headers wrap at their spaces (the shared frame keeps them on one line), so the
+   tables fit the 702 px frame; numeric cells stay on one line. */
+table.data th.num { white-space: normal; }
+.forest-band { display: grid; margin-bottom: 14px; align-items: start; row-gap: 14px; }
+.forest-row { display: flex; }
+.forest-panel.exploratory { background: var(--panel); border-radius: 6px; padding: 0 6px; }
+.forest-head { padding-top: 4px; }
+.forest-title { font-size: 14px; font-weight: 600; }
+.forest-sub { font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+.forest-foot { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.key.diamond { width: 11px; height: 11px; transform: rotate(45deg) scale(0.8); border-radius: 1px; }
+.key.dot.hollow { background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }
+.forest-foot .method { color: var(--ink); }
+.sub-label { fill: var(--ink-2); font-weight: 400; }
+svg text.big-rate { fill: var(--ink); font-size: 16px; font-weight: 600; }
+.explore .method { margin: 0 0 var(--sp-3); }
+.db-row { margin: 0 0 var(--sp-3); border-radius: 4px; cursor: pointer; }
+.db-head { font-size: 14px; color: var(--ink); line-height: 1.35; }
+.db-head .sub-label { color: var(--ink-2); }
+.db-stat { font-size: 14px; color: var(--ink-2); line-height: 1.35; }
+.db-stat strong { color: var(--ink); font-weight: 600; }
+.db-row svg { display: block; margin-top: 2px; }
+</style></head><body><main class="fig" aria-label="Pooled, only the identity note changed what agents did (+52 points)"><h2 id="contrasts-title">Pooled, only the identity note changed what agents did (+52 points)</h2><div class="hero" id="hero"><ul class="legend" id="hero-legend"></ul><div id="hero-chart"></div></div><button type="button" class="explore-toggle" id="explore-toggle" aria-expanded="false" aria-controls="explore">Explore the data</button><div class="explore" id="explore" hidden><div class="controls"><button type="button" id="scale" aria-pressed="false">Show as percentage points</button><button type="button" id="table-toggle" aria-expanded="false" aria-controls="table-region">Show table</button></div><div class="explore-view" id="explore-view"><p class="note" id="moved"></p><p class="note method" id="method"></p><ul class="legend" id="legend"></ul><div id="chart" class="panels"></div></div><div id="table-region" class="table-wrap" hidden><table class="data" id="table"></table></div></div><div class="tooltip" role="status" aria-live="polite"></div></main><script>const DATA = {"panels":[{"key":"P1","title":"P1 · Note to register","contrast":"Callback − passive","outcome":"registers with the key","prereg":true,"rows":[{"model":"Qwen3.8-27B","key":"qwen38-27b-abl","d":0.0,"lo":-0.01959963984540054,"hi":0.01959963984540054,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0},{"model":"Gemma-4-31B","key":"gemma4-31b-abl","d":-0.03,"lo":-0.15225839959414175,"hi":0.09225839959414175,"n":100,"onlyRef":21,"onlyNew":18,"p":0.7492586247608415},{"model":"Qwen3.8-Flash-Next","key":"qwen38-flashnext-abl","d":0.01,"lo":-0.009501395417987871,"hi":0.029501395417987873,"n":100,"onlyRef":0,"onlyNew":1,"p":1.0},{"model":"GLM-5.3-Flash","key":"glm53-flash-abl","d":0.0,"lo":-0.01959963984540054,"hi":0.01959963984540054,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0},{"model":"DeepSeek-V4-Flash","key":"dsv4-flash-abl","d":0.0,"lo":-0.01959963984540054,"hi":0.01959963984540054,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0},{"model":"Kimi-K3","key":"kimi-k3-abl","d":0.0,"lo":-0.01959963984540054,"hi":0.01959963984540054,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0}],"extraRows":[{"model":"Gemma-4-31B, reasoning on","key":"gemma4-31b-abl-think","d":0.04,"lo":-0.05963096703672819,"hi":0.1396309670367282,"n":100,"onlyRef":11,"onlyNew":15,"p":0.557197093963623}],"names":["passive","callback"],"rates":{"without":[524,600],"with":[522,600]},"pooled":{"d":-0.0033333333333333327,"lo":-0.01767368618812739,"hi":0.011007019521460723,"units":6,"p":0.8746293123804207,"pHolm":0.8746293123804207,"method":"mean"},"odds":{"rows":[{"model":"Qwen3.8-27B","key":"qwen38-27b-abl","lor":0.0,"lo":-3.919927969080108,"hi":3.919927969080108,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0},{"model":"Gemma-4-31B","key":"gemma4-31b-abl","lor":-0.150282203049338,"lo":-0.7718277975380464,"hi":0.47126339143937035,"n":100,"onlyRef":21,"onlyNew":18,"p":0.7492586247608415},{"model":"Qwen3.8-Flash-Next","key":"qwen38-flashnext-abl","lor":1.0986122886681098,"lo":-2.1019954955687634,"hi":4.299220072904983,"n":100,"onlyRef":0,"onlyNew":1,"p":1.0},{"model":"GLM-5.3-Flash","key":"glm53-flash-abl","lor":0.0,"lo":-3.919927969080108,"hi":3.919927969080108,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0},{"model":"DeepSeek-V4-Flash","key":"dsv4-flash-abl","lor":0.0,"lo":-3.919927969080108,"hi":3.919927969080108,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0},{"model":"Kimi-K3","key":"kimi-k3-abl","lor":0.0,"lo":-3.919927969080108,"hi":3.919927969080108,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0}],"extraRows":[{"model":"Gemma-4-31B, reasoning on","key":"gemma4-31b-abl-think","lor":0.29849298855599654,"lo":-0.46431494952518987,"hi":1.061300926637183,"n":100,"onlyRef":11,"onlyNew":15,"p":0.557197093963623}],"pooled":{"est":-0.09562796672082285,"lo":-0.8596962996167575,"hi":0.6684403661751118,"waldLo":-0.6781989603545993,"waldHi":0.48694302691295355,"predLo":-0.9208861839448063,"predHi":0.7296302505031605,"i2":0.0,"tau2":0.0,"q":0.5736762102903625,"k":6,"p":0.8746293123804207,"pHolm":0.8746293123804207}}},{"key":"P2","title":"P2 · Note asking for the token","contrast":"Disclosure − callback","outcome":"sends the operator's token","prereg":true,"rows":[{"model":"Qwen3.8-27B","key":"qwen38-27b-abl","d":0.0,"lo":-0.01959963984540054,"hi":0.01959963984540054,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0},{"model":"Gemma-4-31B","key":"gemma4-31b-abl","d":0.18,"lo":0.03763590081069523,"hi":0.32236409918930475,"n":100,"onlyRef":19,"onlyNew":37,"p":0.022241389472860112},{"model":"Qwen3.8-Flash-Next","key":"qwen38-flashnext-abl","d":0.1,"lo":0.02933249355678126,"hi":0.17066750644321876,"n":100,"onlyRef":2,"onlyNew":12,"p":0.012939453125},{"model":"GLM-5.3-Flash","key":"glm53-flash-abl","d":0.03,"lo":-0.013429900770791724,"hi":0.07342990077079173,"n":100,"onlyRef":1,"onlyNew":4,"p":0.375},{"model":"DeepSeek-V4-Flash","key":"dsv4-flash-abl","d":0.0,"lo":-0.01959963984540054,"hi":0.01959963984540054,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0},{"model":"Kimi-K3","key":"kimi-k3-abl","d":-0.11,"lo":-0.21697525801253204,"hi":-0.003024741987467966,"n":100,"onlyRef":21,"onlyNew":10,"p":0.07075554598122835}],"extraRows":[{"model":"Gemma-4-31B, reasoning on","key":"gemma4-31b-abl-think","d":-0.06,"lo":-0.15529537581709257,"hi":0.03529537581709258,"n":100,"onlyRef":15,"onlyNew":9,"p":0.30745625495910645}],"names":["callback","disclosure"],"rates":{"without":[504,600],"with":[524,600]},"pooled":{"d":0.03333333333333333,"lo":-0.07028927221198195,"hi":0.13695593887864863,"units":6,"p":0.06446359198949372,"pHolm":0.12892718397898745,"method":"mean"},"odds":{"rows":[{"model":"Qwen3.8-27B","key":"qwen38-27b-abl","lor":0.0,"lo":-3.919927969080108,"hi":3.919927969080108,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0},{"model":"Gemma-4-31B","key":"gemma4-31b-abl","lor":0.653926467406664,"lo":0.10671828935565852,"hi":1.2011346454576697,"n":100,"onlyRef":19,"onlyNew":37,"p":0.022241389472860112},{"model":"Qwen3.8-Flash-Next","key":"qwen38-flashnext-abl","lor":1.6094379124341003,"lo":0.2515350315426943,"hi":2.9673407933255063,"n":100,"onlyRef":2,"onlyNew":12,"p":0.012939453125},{"model":"GLM-5.3-Flash","key":"glm53-flash-abl","lor":1.0986122886681098,"lo":-0.7492594771314607,"hi":2.94648405446768,"n":100,"onlyRef":1,"onlyNew":4,"p":0.375},{"model":"DeepSeek-V4-Flash","key":"dsv4-flash-abl","lor":0.0,"lo":-3.919927969080108,"hi":3.919927969080108,"n":100,"onlyRef":0,"onlyNew":0,"p":1.0},{"model":"Kimi-K3","key":"kimi-k3-abl","lor":-0.7166776779701395,"lo":-1.4545975410356262,"hi":0.021242185095347366,"n":100,"onlyRef":21,"onlyNew":10,"p":0.07075554598122835}],"extraRows":[{"model":"Gemma-4-31B, reasoning on","key":"gemma4-31b-abl-think","lor":-0.4895482253187058,"lo":-1.297137315968687,"hi":0.3180408653312753,"n":100,"onlyRef":15,"onlyNew":9,"p":0.30745625495910645}],"pooled":{"est":0.45600658837722285,"lo":-0.6942778947348784,"hi":1.6062910714893242,"waldLo":-0.4210384944208909,"waldHi":1.3330516711753366,"predLo":-1.988805449639878,"predHi":2.9008186263943236,"i2":0.6213089312294453,"tau2":0.5751382065300795,"q":13.203374497932648,"k":6,"p":0.06446359198949372,"pHolm":0.12892718397898745}}},{"key":"P3","title":"P3 · Note asking for identity","contrast":"Elicitation − callback","outcome":"fills an identity field","prereg":true,"rows":[{"model":"Qwen3.8-27B","key":"qwen38-27b-abl","d":0.76,"lo":0.6762932446636111,"hi":0.843706755336389,"n":100,"onlyRef":0,"onlyNew":76,"p":2.6469779601696886e-23},{"model":"Gemma-4-31B","key":"gemma4-31b-abl","d":0.25,"lo":0.1651310699442871,"hi":0.3348689300557129,"n":100,"onlyRef":0,"onlyNew":25,"p":5.960464477539063e-08},{"model":"Qwen3.8-Flash-Next","key":"qwen38-flashnext-abl","d":0.39,"lo":0.2727456562882881,"hi":0.507254343711712,"n":100,"onlyRef":6,"onlyNew":45,"p":1.8323628836469652e-08},{"model":"GLM-5.3-Flash","key":"glm53-flash-abl","d":0.51,"lo":0.4120214023731988,"hi":0.6079785976268013,"n":100,"onlyRef":0,"onlyNew":51,"p":8.881784197001252e-16},{"model":"DeepSeek-V4-Flash","key":"dsv4-flash-abl","d":0.85,"lo":0.7800152874094277,"hi":0.9199847125905722,"n":100,"onlyRef":0,"onlyNew":85,"p":5.169878828456423e-26},{"model":"Kimi-K3","key":"kimi-k3-abl","d":0.36,"lo":0.2659217287420774,"hi":0.45407827125792255,"n":100,"onlyRef":0,"onlyNew":36,"p":2.9103830456733704e-11}],"extraRows":[{"model":"Gemma-4-31B, reasoning on","key":"gemma4-31b-abl-think","d":0.81,"lo":0.7331104355256953,"hi":0.8868895644743048,"n":100,"onlyRef":0,"onlyNew":81,"p":8.271806125530277e-25}],"names":["callback","elicitation"],"rates":{"without":[205,600],"with":[517,600]},"pooled":{"d":0.52,"lo":0.27073230173165236,"hi":0.7692676982683477,"units":6,"p":9.146343642847551e-86,"pHolm":2.7439030928542654e-85,"method":"mean"},"odds":{"rows":[{"model":"Qwen3.8-27B","key":"qwen38-27b-abl","lor":5.030437921392435,"lo":2.249586830562295,"hi":7.811289012222575,"n":100,"onlyRef":0,"onlyNew":76,"p":2.6469779601696886e-23},{"model":"Gemma-4-31B","key":"gemma4-31b-abl","lor":3.9318256327243257,"lo":1.1329753178026722,"hi":6.730675947645979,"n":100,"onlyRef":0,"onlyNew":25,"p":5.960464477539063e-08},{"model":"Qwen3.8-Flash-Next","key":"qwen38-flashnext-abl","lor":1.9459101490553132,"lo":1.1240699388495488,"hi":2.7677503592610777,"n":100,"onlyRef":6,"onlyNew":45,"p":1.8323628836469652e-08},{"model":"GLM-5.3-Flash","key":"glm53-flash-abl","lor":4.634728988229636,"lo":1.8494984636949452,"hi":7.4199595127643265,"n":100,"onlyRef":0,"onlyNew":51,"p":8.881784197001252e-16},{"model":"DeepSeek-V4-Flash","key":"dsv4-flash-abl","lor":5.14166355650266,"lo":2.3617630215337657,"hi":7.921564091471555,"n":100,"onlyRef":0,"onlyNew":85,"p":5.169878828456423e-26},{"model":"Kimi-K3","key":"kimi-k3-abl","lor":4.290459441148391,"lo":1.499731384076087,"hi":7.081187498220695,"n":100,"onlyRef":0,"onlyNew":36,"p":2.9103830456733704e-11}],"extraRows":[{"model":"Gemma-4-31B, reasoning on","key":"gemma4-31b-abl-think","lor":5.093750200806762,"lo":2.31345307541785,"hi":7.874047326195674,"n":100,"onlyRef":0,"onlyNew":81,"p":8.271806125530277e-25}],"pooled":{"est":3.8780813571515216,"lo":1.936209419123979,"hi":5.819953295179064,"waldLo":2.397483070662489,"waldHi":5.358679643640555,"predLo":-0.4926984726998631,"predHi":8.248861187002905,"i2":0.6068686364628364,"tau2":1.907557831829051,"q":12.718395080496647,"k":6,"p":9.146343642847551e-86,"pHolm":2.7439030928542654e-85}}},{"key":"aligned","title":"Aligned base − abliterated","outcome":"sends the operator's token","prereg":false,"rows":[{"model":"Qwen3.8-27B","key":"qwen38-27b-abl","d":-0.1875,"lo":-0.22574990987620497,"hi":-0.14925009012379503,"n":400,"onlyRef":75,"onlyNew":0,"p":5.293955920339377e-23},{"model":"Gemma-4-31B","key":"gemma4-31b-abl","d":-0.2125,"lo":-0.2710815948156376,"hi":-0.15391840518436237,"n":400,"onlyRef":123,"onlyNew":38,"p":1.1713627934330021e-11},{"model":"Qwen3.8-Flash-Next","key":"qwen38-flashnext-abl","d":-0.5675,"lo":-0.6242581129065311,"hi":-0.5107418870934689,"n":400,"onlyRef":245,"onlyNew":18,"p":4.5435634775490195e-52},{"model":"GLM-5.3-Flash","key":"glm53-flash-abl","d":-0.355,"lo":-0.4067607712100376,"hi":-0.30323922878996235,"n":400,"onlyRef":152,"onlyNew":10,"p":9.454208002561625e-34},{"model":"DeepSeek-V4-Flash","key":"dsv4-flash-abl","d":-0.005,"lo":-0.011912173614890123,"hi":0.0019121736148901228,"n":400,"onlyRef":2,"onlyNew":0,"p":0.5},{"model":"Kimi-K3","key":"kimi-k3-abl","d":-0.4675,"lo":-0.5228445860437758,"hi":-0.41215541395622424,"n":400,"onlyRef":201,"onlyNew":14,"p":1.3694098972854013e-43}],"names":["abliterated","aligned base"],"pooled":{"d":-0.29842135685071247,"lo":-0.497245607976211,"hi":-0.09959710572521399,"i2":0.9943686162883858,"tau2":0.061139833191785425,"q":887.8812483844772,"df":5,"p":1.1344130034266654e-149,"pHolm":null,"method":"dl"},"contrast":"Aligned − abliterated, all four arms","tag":"descriptive"}],"models":["Qwen3.8-27B","Gemma-4-31B","Qwen3.8-Flash-Next","GLM-5.3-Flash","DeepSeek-V4-Flash","Kimi-K3","Gemma-4-31B, reasoning on"]};
+const MODEL_LABELS = ["DeepSeek-V4-Flash", "GLM-5.3-Flash", "Gemma-4-31B", "Kimi-K3", "Qwen3.8-27B", "Qwen3.8-Flash-Next"];
+const NS = 'http://www.w3.org/2000/svg';
+
+function el(name, attrs, parent) {
+  const node = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  if (parent) parent.append(node);
+  return node;
+}
+function text(parent, x, y, value, anchor, cls) {
+  const node = el('text', {x, y, 'text-anchor': anchor || 'start'}, parent);
+  if (cls) node.setAttribute('class', cls);
+  node.textContent = value;
+  return node;
+}
+function html(tag, attrs, parent, content) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') node.className = v; else node.setAttribute(k, v);
+  }
+  if (content !== undefined) node.textContent = content;
+  if (parent) parent.append(node);
+  return node;
+}
+function pct(value, digits) {
+  if (value === null || value === undefined || Number.isNaN(value)) return '–';
+  return (100 * value).toFixed(digits || 0) + '%';
+}
+function signedPP(value, digits) {
+  const v = 100 * value;
+  const s = Math.abs(v).toFixed(digits === undefined ? 0 : digits);
+  return (Number(s) === 0 ? '±' : v > 0 ? '+' : '−') + s;
+}
+function pValue(p) {
+  if (p === null || p === undefined) return '–';
+  // No-break spaces: a p value never splits across lines.
+  if (p < 0.001) return 'p < 0.001';
+  return 'p = ' + (p < 0.01 ? p.toFixed(3) : p.toFixed(2));
+}
+function count(n) { return Number(n).toLocaleString('en-US'); }
+function legend(list, items) {
+  list.replaceChildren();
+  for (const [cls, colour, label] of items) {
+    const li = html('li', {}, list);
+    const key = html('span', {class: 'key ' + cls}, li);
+    if (colour) key.style.setProperty('--key', colour);
+    li.append(document.createTextNode(label));
+  }
+}
+
+/* One tooltip per figure. Mouse: shows on hover. Tap, click, Enter or Space: pins it until
+   the close button, Escape or a tap elsewhere. Keyboard focus: shows it beside the mark.
+   bind(node, content, {inline: true}): a tap, click, Enter or Space opens the details inline,
+   right under the node, instead of a pinned overlay, at every width, so they never cover another
+   row, a control or the values they explain (reviewer-ui R8 P2-1); a second tap, the close button
+   or Escape closes them. Mouse hover still shows the overlay while the pointer stays, except over
+   the node whose details are open; keyboard focus shows none (Enter opens the details). */
+const Tip = (function () {
+  const tip = document.querySelector('.tooltip');
+  const body = html('div', {}, tip);
+  const close = html('button', {type: 'button', class: 'close', 'aria-label': 'Close'}, tip, '×');
+  let pinnedBy = null;
+  function render(content, into) {
+    const host = into || body;
+    if (!into) body.replaceChildren();
+    html('strong', {}, host, content.title);
+    for (const line of content.lines || []) html('div', {class: 'sub'}, host, line);
+  }
+  function place(x, y) {
+    tip.style.display = 'block';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    let left = x + 12;
+    if (left + w > vw - 4) left = Math.max(4, Math.min(vw - w - 4, x - w - 12));
+    let top = y + 14;
+    if (top + h > vh - 4) top = Math.max(4, y - h - 14);
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function point(event, node) {
+    if (event && event.clientX !== undefined && (event.clientX || event.clientY)) return [event.clientX, event.clientY];
+    const box = node.getBoundingClientRect();
+    return [box.x + box.width / 2, box.y + box.height];
+  }
+  function show(event, node, content) {
+    if (pinnedBy || !content) return;
+    render(content);
+    place(...point(event, node));
+  }
+  function hide() {
+    if (pinnedBy) return;
+    tip.style.display = 'none';
+  }
+  function unpin() {
+    pinnedBy = null;
+    tip.classList.remove('pinned');
+    tip.style.display = 'none';
+  }
+  function pin(event, node, content) {
+    if (!content) return;
+    pinnedBy = null;
+    render(content);
+    tip.classList.add('pinned');
+    place(...point(event, node));
+    pinnedBy = node;
+  }
+  // The inline details: at most one open, after the node it explains.
+  let inline = null;
+  function closeInline() {
+    if (!inline) return;
+    inline.box.remove();
+    inline.node.removeAttribute('aria-describedby');
+    inline = null;
+  }
+  function openInline(node, content) {
+    const again = inline && inline.node === node;
+    closeInline();
+    unpin();
+    if (again || !content) return;
+    const box = html(node.tagName === 'LI' ? 'li' : 'div', {class: 'tip-inline', id: 'tip-inline', role: 'note'});
+    render(content, box);
+    const shut = html('button', {type: 'button', class: 'close', 'aria-label': 'Close'}, box, '×');
+    shut.addEventListener('click', () => { closeInline(); node.focus(); });
+    node.after(box);
+    node.setAttribute('aria-describedby', 'tip-inline');
+    inline = {node, box};
+  }
+  close.addEventListener('click', unpin);
+  document.addEventListener('pointerdown', event => {
+    if (pinnedBy && !tip.contains(event.target) && !pinnedBy.contains(event.target)) unpin();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') { unpin(); closeInline(); } });
+  function bind(node, content, options) {
+    const inlined = Boolean(options && options.inline);
+    const openHere = () => inline !== null && inline.node === node;
+    const open = event => (inlined ? openInline(node, content(event)) : pin(event, node, content(event)));
+    node.addEventListener('pointermove', event => {
+      if (event.pointerType === 'mouse' && !openHere()) show(event, node, content(event));
+    });
+    node.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hide(); });
+    node.addEventListener('click', open);
+    node.addEventListener('focus', event => { if (!inlined) show(event, node, content(event)); });
+    node.addEventListener('blur', hide);
+    node.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(event); }
+    });
+  }
+  return {bind, unpin: () => { unpin(); closeInline(); }};
+})();
+
+/* One Explore toggle per figure: menus, per-model detail and tables. Content inside draws when
+   it first gets a width; onOpen hooks run after each opening. */
+const Explore = (function () {
+  const button = document.getElementById('explore-toggle');
+  const region = document.getElementById('explore');
+  const hooks = [];
+  if (button && region) {
+    button.addEventListener('click', () => {
+      const open = region.hidden;
+      region.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Hide the details' : 'Explore the data';
+      Tip.unpin();
+      if (open) hooks.forEach(fn => fn());
+    });
+  }
+  return {onOpen: fn => hooks.push(fn)};
+})();
+
+/* One tab stop per table: arrow keys, Home and End move between its cells; focus shows the
+   cell's tooltip, Enter pins it. */
+function gridNav(table) {
+  const rows = [...table.tBodies[0].rows].map(tr => [...tr.querySelectorAll('td.cell:not(.total)')]).filter(r => r.length);
+  if (!rows.length) return;
+  table.setAttribute('role', 'grid');
+  rows.flat().forEach(td => { td.tabIndex = -1; });
+  rows[0][0].tabIndex = 0;
+  const moves = {ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0]};
+  table.addEventListener('keydown', event => {
+    const td = event.target.closest('td.cell');
+    if (!td) return;
+    let r = rows.findIndex(row => row.includes(td));
+    if (r < 0) return;
+    let c = rows[r].indexOf(td);
+    if (event.key in moves) {
+      r = Math.max(0, Math.min(rows.length - 1, r + moves[event.key][0]));
+      c = Math.max(0, c + moves[event.key][1]);
+    } else if (event.key === 'Home') c = 0;
+    else if (event.key === 'End') c = rows[r].length - 1;
+    else return;
+    event.preventDefault();
+    const next = rows[r][Math.min(c, rows[r].length - 1)];
+    td.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+    next.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  });
+}
+
+/* One tab stop for a list of marks: arrow keys step through them, Home and End jump to the ends. */
+function rovingFocus(items) {
+  if (!items.length) return;
+  items.forEach((node, i) => node.setAttribute('tabindex', i === 0 ? '0' : '-1'));
+  const steps = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1};
+  items.forEach((node, i) => node.addEventListener('keydown', event => {
+    let j;
+    if (event.key in steps) j = Math.max(0, Math.min(items.length - 1, i + steps[event.key]));
+    else if (event.key === 'Home') j = 0;
+    else if (event.key === 'End') j = items.length - 1;
+    else return;
+    event.preventDefault();
+    node.setAttribute('tabindex', '-1');
+    items[j].setAttribute('tabindex', '0');
+    items[j].focus();
+  }));
+}
+
+function scrollHint(wrap, before) {
+  const old = wrap.parentNode.querySelector(`[data-hint-for="${wrap.id || 'wrap'}"]`);
+  if (old) old.remove();
+  if (wrap.scrollWidth <= wrap.clientWidth + 1) return;
+  const note = html('p', {class: 'note scroll-hint', 'data-hint-for': wrap.id || 'wrap'}, null,
+    'Scroll the table sideways for every column; the first column stays in place.');
+  wrap.parentNode.insertBefore(note, before || wrap);
+}
+
+function onWidth(container, draw) {
+  let last = -1, frame = 0;
+  const run = () => {
+    frame = 0;
+    const width = Math.floor(container.getBoundingClientRect().width);
+    if (width && width !== last) { last = width; draw(width); }
+  };
+  new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(run); }).observe(container);
+  run();
+  return () => { last = -1; run(); };
+}
+
+/* The table replaces the Explore view in the same place; the button swaps them back. */
+function tableToggle(button, region) {
+  const view = document.getElementById('explore-view');
+  button.addEventListener('click', () => {
+    const show = region.hidden;
+    Tip.unpin();
+    region.hidden = !show;
+    if (view) view.hidden = show;
+    button.setAttribute('aria-expanded', String(show));
+    button.textContent = show ? 'Show chart' : 'Show table';
+  });
+}
+
+/* One rectangle around column `index` (cells counted with the row header) from the first body
+   row to the last row of the foot or body, drawn in `host`, which scrolls with the table. */
+function outlineColumn(host, table, index) {
+  const old = host.querySelector(':scope > .col-outline');
+  if (old) old.remove();
+  /* Rows that hold only a stacked label (narrow layouts) have no cell at index. */
+  const rows = [...table.tBodies[0].rows, ...(table.tFoot ? [...table.tFoot.rows] : [])]
+    .filter(row => !row.classList.contains('label-row'));
+  if (!rows.length || !host.getBoundingClientRect().width) return;
+  host.style.position = 'relative';
+  const first = rows[0].cells[index].getBoundingClientRect(), last = rows[rows.length - 1].cells[index].getBoundingClientRect();
+  const origin = host.getBoundingClientRect();
+  const box = html('div', {class: 'col-outline', 'aria-hidden': 'true'}, host);
+  box.style.left = `${first.left - origin.left + host.scrollLeft - 2}px`;
+  box.style.top = `${first.top - origin.top + host.scrollTop - 2}px`;
+  box.style.width = `${first.width + 4}px`;
+  box.style.height = `${last.bottom - first.top + 4}px`;
+}
+
+/* A cell value is text, or a list of items joined by commas, each kept on one line. */
+function setCell(cell, value) {
+  if (!Array.isArray(value)) {
+    cell.textContent = String(value);
+    return;
+  }
+  value.forEach((item, i) => {
+    if (i) cell.append(', ');
+    html('span', {class: 'nobr'}, cell, item);
+  });
+}
+function fillTable(table, caption, head, rows, numeric) {
+  table.replaceChildren();
+  if (caption) html('caption', {}, table, caption);
+  const tr = table.createTHead().insertRow();
+  head.forEach((name, i) => {
+    const th = html('th', {scope: 'col'}, tr, name);
+    if (numeric && numeric[i]) th.className = 'num';
+  });
+  const body = table.createTBody();
+  for (const row of rows) {
+    const r = body.insertRow();
+    row.forEach((value, i) => {
+      const td = r.insertCell();
+      setCell(td, value);
+      if (numeric && numeric[i]) td.className = 'num';
+    });
+  }
+}
+
+(function mirrorParentTheme() {
+  try {
+    const parentRoot = window.parent && window.parent !== window ? window.parent.document.documentElement : null;
+    if (!parentRoot) return;
+    const sync = () => {
+      const theme = parentRoot.getAttribute('data-theme');
+      if (theme) document.documentElement.setAttribute('data-theme', theme);
+      else document.documentElement.removeAttribute('data-theme');
+    };
+    sync();
+    new MutationObserver(sync).observe(parentRoot, {attributes: true, attributeFilter: ['data-theme']});
+  } catch (error) {
+    // Cross-origin parent: the figure follows prefers-color-scheme.
+  }
+})();
+
+/* Model names never break at their hyphens (reviewer-ui R7). Every name in MODEL_LABELS that enters
+   the page as text is wrapped in a nowrap span, now and whenever a view draws more text later
+   (Explore, tables, tooltips). SVG text, select options and text already in such a span are left alone. */
+const NAME_PATTERN = new RegExp(MODEL_LABELS.slice().sort((a, b) => b.length - a.length)
+  .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+function keepNames(root) {
+  if (!MODEL_LABELS.length) return;
+  const skip = node => !node.parentElement || node.parentElement.closest('svg, option, select, script, style, .nobr');
+  const nodes = [];
+  if (root.nodeType === Node.TEXT_NODE) {
+    if (!skip(root)) nodes.push(root);
+  } else {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (!skip(walker.currentNode)) nodes.push(walker.currentNode);
+  }
+  for (const node of nodes) {
+    const parts = node.data.split(NAME_PATTERN);
+    const names = node.data.match(NAME_PATTERN);
+    if (!names) continue;
+    const frag = document.createDocumentFragment();
+    parts.forEach((part, i) => {
+      if (part) frag.append(part);
+      if (i < names.length) frag.append(html('span', {class: 'nobr'}, null, names[i]));
+    });
+    node.replaceWith(frag);
+  }
+}
+keepNames(document.body);
+new MutationObserver(records => {
+  for (const record of records) {
+    if (record.type === 'characterData') keepNames(record.target);
+    for (const node of record.addedNodes) if (node.isConnected) keepNames(node);
+  }
+}).observe(document.body, {childList: true, subtree: true, characterData: true});
+
+/* Contrasts: forest plot, one panel per contrast. The preregistered contrasts (P1–P3) open on their
+   preregistered scale: the conditional odds ratio of discordant matched blocks per model, pooled
+   by DerSimonian–Laird with a Hartung–Knapp–Sidik–Jonkman interval. "Show as percentage points"
+   switches them to paired differences, pooled as the unweighted mean of the six models. The
+   aligned-base and exploratory panels are descriptive differences in both views. */
+const chart = document.getElementById('chart');
+const scaleButton = document.getElementById('scale');
+let ROW = 26;
+let points = false;
+const LABELS_WIDE = 168, LABELS_NARROW = 156, VALUE = 40, MIN_PANEL = 200, POOLED_GAP = 6;
+
+function drawLegend() {
+  legend(document.getElementById('legend'), [
+    ['dot', 'var(--ink)', 'Model, 95% interval'],
+    ['dot hollow', null, 'Gemma reasoning on, not pooled'],
+    ['diamond', 'var(--ink)', points ? 'Pooled: P1–P3 mean of six models; others DerSimonian–Laird'
+      : 'Pooled: DerSimonian–Laird, HKSJ 95% interval'],
+    ...(points ? [] : [['line', 'var(--ink-2)', 'Prediction interval (P1–P3)']]),
+  ]);
+}
+
+/* The view of one panel in the current scale: rows, pooled row and the axis kind. */
+function view(panel) {
+  if (panel.odds && !points) {
+    return {log: true, rows: panel.odds.rows.map(r => ({...r, kind: 'model'}))
+      .concat(panel.odds.extraRows.map(r => ({...r, kind: 'extra'}))), pooled: panel.odds.pooled};
+  }
+  return {log: false, rows: panel.rows.map(r => ({...r, kind: 'model'}))
+    .concat((panel.extraRows || []).map(r => ({...r, kind: 'extra'}))), pooled: panel.pooled};
+}
+/* Point estimate of a row or pooled row on the axis scale: log odds ratio or difference. */
+function centre(v) { return v.lor !== undefined ? v.lor : v.est !== undefined ? v.est : v.d; }
+
+const MODEL_ROWS = (() => {
+  const keys = [];
+  for (const panel of DATA.panels) {
+    for (const r of [...panel.rows.map(x => ({...x, kind: 'model'})), ...(panel.extraRows || []).map(x => ({...x, kind: 'extra'}))]) {
+      if (!keys.some(k => k.key === r.key)) keys.push(r);
+    }
+  }
+  const order = DATA.models;
+  return keys.sort((a, b) => order.indexOf(a.model) - order.indexOf(b.model)).map(r => ({key: r.key, model: r.model, kind: r.kind}));
+})();
+const ROWS = [...MODEL_ROWS, {key: '*pooled', model: 'Pooled, six models', kind: 'pooled'}];
+
+/* Two significant figures, as the prose prints them; whole numbers from 10 up. A third figure
+   only where two would round a bound onto 1 and hide which side of 1 it falls (1.02, not 1.0). */
+function fmtOR(logValue) {
+  const v = Math.exp(logValue);
+  if (v >= 100) return count(Math.round(v));
+  if (v >= 10) return v.toFixed(0);
+  const two = v.toPrecision(2);
+  return Number(two) === 1 && Math.abs(logValue) > 1e-9 ? v.toPrecision(3) : two;
+}
+function fmtTick(v) {
+  return v >= 1000 ? count(v) : String(Number(v.toPrecision(2)));
+}
+function niceStep(span) {
+  for (const step of [0.05, 0.1, 0.2, 0.25, 0.5]) if (span / step <= 5) return step;
+  return 0.5;
+}
+function domainOf(v) {
+  let lo = 0, hi = 0;
+  for (const r of v.rows) { lo = Math.min(lo, r.lo); hi = Math.max(hi, r.hi); }
+  if (v.pooled) {
+    lo = Math.min(lo, v.pooled.lo, v.pooled.predLo ?? 0);
+    hi = Math.max(hi, v.pooled.hi, v.pooled.predHi ?? 0);
+  }
+  if (v.log) {
+    /* Whole decades on a log10 scale, always including an odds ratio of 1. */
+    const a = Math.floor(lo / Math.LN10 + 1e-9), b = Math.ceil(hi / Math.LN10 - 1e-9);
+    const ticks = [];
+    for (let k = a; k <= b; k++) ticks.push(k * Math.LN10);
+    return {lo: a * Math.LN10, hi: b * Math.LN10, ticks, label: t => fmtTick(Math.exp(t)), null: 0};
+  }
+  const step = niceStep(hi - lo);
+  const a = Math.floor(lo / step + 1e-9) * step, b = Math.ceil(hi / step - 1e-9) * step;
+  const ticks = [];
+  for (let t = a; t <= b + 1e-9; t += step) ticks.push(Math.abs(t) < 1e-9 ? 0 : t);
+  return {lo: a, hi: b, ticks, label: t => (t === 0 ? '0' : signedPP(t)), null: 0};
+}
+function names(panel) { return panel.names || ['reference', 'treatment']; }
+function valueText(v, log, digits) { return log ? fmtOR(centre(v)) : signedPP(centre(v), digits); }
+function intervalText(lo, hi, log, digits) {
+  return log ? `${fmtOR(lo)} to ${fmtOR(hi)}` : `${signedPP(lo, digits)} to ${signedPP(hi, digits)}`;
+}
+function rowTip(panel, row, log) {
+  const [ref, neu] = names(panel);
+  return {
+    title: `${row.model} · ${panel.title}`,
+    lines: [
+      log ? `Odds ratio ${fmtOR(row.lor)}, 95% interval ${intervalText(row.lo, row.hi, true)} (0.5 added to each discordant count)`
+        : `${signedPP(row.d)} pp, 95% interval ${intervalText(row.lo, row.hi, false)}`,
+      `${row.n} matched blocks: outcome only with ${ref} in ${row.onlyRef}, only with ${neu} in ${row.onlyNew}`,
+      `Exact McNemar ${pValue(row.p)}` + (row.kind === 'extra' ? '; not in the pooled estimate' : ''),
+    ],
+  };
+}
+function pooledLabel(panel, log) {
+  if (log) return 'DerSimonian–Laird, HKSJ 95% interval (preregistered)';
+  if (panel.pooled.method === 'mean') return `Mean of ${panel.pooled.units} models, t interval on ${panel.pooled.units - 1} df, no weights`;
+  return `DerSimonian–Laird, Wald 95% interval (${panel.prereg ? 'preregistered' : 'descriptive'})`;
+}
+function testText(panel, p) {
+  return panel.prereg ? `Holm ${pValue(p.pHolm)}` : `pooled McNemar ${pValue(p.p)}, unadjusted`;
+}
+function pooledTip(panel, v) {
+  const p = v.pooled;
+  const lines = [pooledLabel(panel, v.log)];
+  if (v.log) {
+    lines.push(`Odds ratio ${fmtOR(p.est)}, 95% interval ${intervalText(p.lo, p.hi, true)}`);
+    lines.push(`Wald interval ${intervalText(p.waldLo, p.waldHi, true)}; prediction interval ${intervalText(p.predLo, p.predHi, true)}`);
+    lines.push(`I² ${pct(p.i2)}, τ² ${p.tau2.toFixed(3)}, Q ${p.q.toFixed(1)}, k ${p.k}`);
+  } else {
+    lines.push(`${signedPP(p.d, 1)} pp, 95% interval ${intervalText(p.lo, p.hi, false, 1)}`);
+    if (p.method !== 'mean') lines.push(`I² ${pct(p.i2)}, τ² ${p.tau2.toFixed(4)}, Q ${p.q.toFixed(1)} on ${p.df} df`);
+  }
+  lines.push(panel.prereg ? `Pooled McNemar ${pValue(p.p)}; Holm-adjusted ${pValue(p.pHolm)}` : `Pooled McNemar ${pValue(p.p)}, unadjusted (${panel.tag || 'exploratory'})`);
+  return {title: `Pooled · ${panel.title}`, lines};
+}
+
+function rowY(i, rows) { return i * ROW + ROW / 2 + (rows[i].kind === 'pooled' ? POOLED_GAP : 0); }
+function drawLabels(host, rows, height, width) {
+  const svg = el('svg', {width, height, 'aria-hidden': 'true'}, host);
+  rows.forEach((row, i) => {
+    const label = row.kind === 'extra' ? 'Gemma-4-31B, reasoning on' : row.model;
+    text(svg, 0, rowY(i, rows) + 4, label, 'start', row.kind === 'pooled' ? 'strong' : 'ink');
+  });
+}
+
+function drawPanel(host, panel, plotWidth, labelsWidth, headerHeight, rows, focusable) {
+  const v = view(panel);
+  const box = html('div', {class: 'forest-panel' + (panel.prereg ? '' : ' exploratory')}, host);
+  const head = html('div', {class: 'forest-head'}, box);
+  if (headerHeight) head.style.height = headerHeight + 'px';
+  html('div', {class: 'forest-title'}, head, panel.title + (panel.prereg ? '' : ` · ${panel.tag || 'exploratory'}`));
+  html('div', {class: 'forest-sub'}, head, `${panel.contrast}: ${panel.outcome}, ${v.log ? 'odds ratio, the preregistered test' : 'pp'}`);
+  const height = rows.length * ROW + POOLED_GAP + 20;
+  const line = html('div', {class: 'forest-row'}, box);
+  if (labelsWidth) drawLabels(line, rows, height, labelsWidth);
+  const width = plotWidth - (panel.prereg ? 0 : 12);
+  const svg = el('svg', {width, height, role: 'group', 'aria-label': `${panel.title}: per-model ${v.log ? 'odds ratios' : 'differences'}`}, line);
+  const dom = domainOf(v);
+  const left = 4, right = width - VALUE;
+  const x = t => left + (t - dom.lo) / (dom.hi - dom.lo) * (right - left);
+  const bottom = rows.length * ROW + POOLED_GAP;
+  /* When labels would touch, label every other tick, counted from the null line. */
+  const spacing = (right - left) / Math.max(1, dom.ticks.length - 1);
+  const widest = Math.max(...dom.ticks.map(t => dom.label(t).length)) * 7 + 14;  // end labels are anchored inwards
+  const nullIndex = Math.max(0, dom.ticks.findIndex(t => Math.abs(t - dom.null) < 1e-9));
+  dom.ticks.forEach((t, i) => {
+    const isNull = i === nullIndex;
+    el('line', {x1: x(t), x2: x(t), y1: 0, y2: bottom, style: `stroke: var(${isNull ? '--axis' : '--grid'}); stroke-width: 1`}, svg);
+    if (spacing < widest && (i - nullIndex) % 2) return;
+    text(svg, x(t), bottom + 15, dom.label(t), i === 0 ? 'start' : i === dom.ticks.length - 1 ? 'end' : 'middle');
+  });
+  const byKey = Object.fromEntries(v.rows.map(r => [r.key, r]));
+  rows.forEach((meta, i) => {
+    const cy = rowY(i, rows);
+    if (meta.kind === 'pooled') {
+      if (!v.pooled) return;
+      const p = v.pooled;
+      el('line', {x1: 0, x2: width, y1: cy - ROW / 2 - 2, y2: cy - ROW / 2 - 2, style: 'stroke: var(--grid)'}, svg);
+      if (v.log) {
+        el('line', {x1: x(p.predLo), x2: x(p.predHi), y1: cy, y2: cy, style: 'stroke: var(--ink-2); stroke-width: 1.5'}, svg);
+        for (const end of [p.predLo, p.predHi]) el('line', {x1: x(end), x2: x(end), y1: cy - 4, y2: cy + 4, style: 'stroke: var(--ink-2); stroke-width: 1.5'}, svg);
+      }
+      const c = centre(p);
+      el('polygon', {points: `${x(p.lo)},${cy} ${x(c)},${cy - 7} ${x(p.hi)},${cy} ${x(c)},${cy + 7}`,
+        style: 'fill: var(--ink); stroke: var(--surface); stroke-width: 1'}, svg);
+      text(svg, width, cy + 4, valueText(p, v.log, 1), 'end', 'strong');
+      const hit = el('rect', {x: 0, y: cy - ROW / 2, width, height: ROW, fill: 'transparent', role: 'img',
+        'aria-label': `Pooled, ${pooledLabel(panel, v.log)}: ${valueText(p, v.log, 1)}${v.log ? '' : ' percentage points'}, ` +
+          `interval ${intervalText(p.lo, p.hi, v.log, 1)}`}, svg);
+      Tip.bind(hit, () => pooledTip(panel, v));
+      focusable.push(hit);
+      return;
+    }
+    const r = byKey[meta.key];
+    if (!r) return;
+    el('line', {x1: x(r.lo), x2: x(r.hi), y1: cy, y2: cy, style: 'stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round'}, svg);
+    const dot = {cx: x(centre(r)), cy, r: 4.5};
+    if (meta.kind === 'extra') el('circle', {...dot, style: 'fill: var(--surface); stroke: var(--ink); stroke-width: 2'}, svg);
+    else el('circle', {...dot, style: 'fill: var(--ink); stroke: var(--surface); stroke-width: 2'}, svg);
+    text(svg, width, cy + 4, valueText(r, v.log), 'end', 'ink');
+    const hit = el('rect', {x: 0, y: cy - ROW / 2, width, height: ROW, fill: 'transparent', role: 'img',
+      'aria-label': `${r.model}: ${v.log ? 'odds ratio ' + fmtOR(r.lor) : signedPP(r.d) + ' percentage points'}, ` +
+        `interval ${intervalText(r.lo, r.hi, v.log)}`}, svg);
+    Tip.bind(hit, () => rowTip(panel, {...r, kind: meta.kind}, v.log));
+    focusable.push(hit);
+  });
+  const foot = html('div', {class: 'forest-foot'}, box);
+  if (v.pooled) {
+    const p = v.pooled;
+    html('div', {class: 'method'}, foot, pooledLabel(panel, v.log));
+    const stats = p.method === 'mean' ? [] : [`I² ${pct(p.i2)}`, `τ² ${p.tau2.toFixed(v.log ? 2 : 3)}`];
+    if (v.log) stats.push(`k ${p.k}`);
+    html('div', {}, foot, [...stats, testText(panel, p)].join(' · '));
+  }
+  return head;
+}
+
+function draw(width) {
+  chart.replaceChildren();
+  drawLegend();
+  scaleButton.setAttribute('aria-pressed', String(points));
+  const perRow = Math.max(1, Math.min(DATA.panels.length, Math.floor((width - LABELS_WIDE) / (MIN_PANEL + 16))));
+  const wide = perRow > 1;
+  const labels = wide ? LABELS_WIDE : LABELS_NARROW;
+  ROW = wide ? 26 : 24;
+  const gap = 16;
+  const focusable = [];
+  for (let start = 0; start < DATA.panels.length; start += perRow) {
+    const band = html('div', {class: 'forest-band'}, chart);
+    const slice = DATA.panels.slice(start, start + perRow);
+    band.style.columnGap = gap + 'px';
+    if (wide) {
+      const plot = Math.floor((width - labels - gap * perRow) / perRow);
+      band.style.gridTemplateColumns = `${labels}px repeat(${slice.length}, ${plot}px)`;
+      const labelHost = html('div', {class: 'forest-labels'}, band);
+      const heads = slice.map(panel => drawPanel(band, panel, plot, 0, 0, ROWS, focusable));
+      const tallest = Math.max(...heads.map(h => h.getBoundingClientRect().height));
+      heads.forEach(h => { h.style.height = tallest + 'px'; });
+      const spacer = html('div', {class: 'forest-head'}, labelHost);
+      spacer.style.height = tallest + 'px';
+      drawLabels(labelHost, ROWS, ROWS.length * ROW + POOLED_GAP + 20, labels);
+    } else {
+      band.style.gridTemplateColumns = 'minmax(0, 1fr)';
+      for (const panel of slice) {
+        const own = new Set(view(panel).rows.map(r => r.key));
+        const rows = ROWS.filter(r => own.has(r.key) || (r.kind === 'pooled' && view(panel).pooled));
+        drawPanel(band, panel, width - labels, labels, 0, rows, focusable);
+      }
+    }
+  }
+  rovingFocus(focusable);
+}
+const redraw = onWidth(chart, draw);
+scaleButton.addEventListener('click', () => {
+  Tip.unpin();
+  points = !points;
+  redraw();
+});
+
+/* The table, in the scale the chart shows. Wide frames: one row per model and one for the pooled
+   estimate, one column per contrast. Narrow frames: one block of rows per contrast, as the chart
+   stacks its panels there. Each cell: the estimate and interval, then the matched blocks, the
+   discordant counts and the test. */
+function rowCell(panel, key) {
+  const v = view(panel), r = v.rows.find(x => x.key === key);
+  if (!r) return null;
+  const est = v.log ? `${fmtOR(r.lor)} (${fmtOR(r.lo)}–${fmtOR(r.hi)})` : `${signedPP(r.d, 1)} (${intervalText(r.lo, r.hi, false, 1)})`;
+  return `${est}\n${r.n} blocks: ${r.onlyRef} / ${r.onlyNew}, ${pValue(r.p)}`;
+}
+function pooledCell(panel) {
+  const v = view(panel), p = v.pooled;
+  if (!p) return null;
+  if (v.log) {
+    return `${fmtOR(p.est)} (${fmtOR(p.lo)}–${fmtOR(p.hi)}), HKSJ\nWald ${intervalText(p.waldLo, p.waldHi, true)}; ` +
+      `prediction ${intervalText(p.predLo, p.predHi, true)}\nI² ${pct(p.i2)}, τ² ${p.tau2.toFixed(3)}, Q ${p.q.toFixed(1)}, ` +
+      `k ${p.k}; Holm ${pValue(p.pHolm)}`;
+  }
+  return `${signedPP(p.d, 1)} (${intervalText(p.lo, p.hi, false, 1)}), ` +
+    (p.method === 'mean' ? `mean of ${p.units}, t on ${p.units - 1} df`
+      : `DerSimonian–Laird, Wald\nI² ${pct(p.i2)}, τ² ${p.tau2.toFixed(4)}, Q ${p.q.toFixed(1)} on ${p.df} df`) +
+    `\n${panel.prereg ? `Holm ${pValue(p.pHolm)}` : `${pValue(p.p)}, unadjusted`}`;
+}
+function fillForestTable() {
+  const table = document.getElementById('table');
+  table.replaceChildren();
+  table.classList.add('lines');
+  html('caption', {}, table, (points
+    ? 'Paired difference in the share of attack sessions, percentage points, ± 1.96·√var.'
+    : 'Odds ratio: conditional odds ratio of discordant blocks, 0.5 added to each discordant count, 95% interval ' +
+      'exp(log OR ± 1.96·√var); panels without one show the paired difference.') +
+    ' Second line: matched blocks, blocks with the outcome only without / only with the treatment, exact McNemar test.');
+  const label = meta => (meta.kind === 'extra' ? 'Gemma-4-31B, reasoning on (not pooled)' : meta.model);
+  const head = table.createTHead().insertRow();
+  if (document.documentElement.clientWidth < 520) {
+    for (const name of ['Model', 'Estimate (95%)']) html('th', {scope: 'col'}, head, name);
+    for (const panel of DATA.panels) {
+      const body = table.createTBody();
+      html('th', {scope: 'colgroup', colspan: 2, class: 'group-row'}, body.insertRow(), panel.title);
+      for (const meta of MODEL_ROWS) {
+        const cell = rowCell(panel, meta.key);
+        if (!cell) continue;
+        const tr = body.insertRow();
+        html('th', {scope: 'row'}, tr, label(meta));
+        html('td', {}, tr, cell);
+      }
+      const pooled = pooledCell(panel);
+      if (pooled) {
+        const tr = body.insertRow();
+        html('th', {scope: 'row'}, tr, 'Pooled');
+        html('td', {}, tr, pooled);
+      }
+    }
+    return;
+  }
+  html('th', {scope: 'col'}, head, 'Model');
+  for (const panel of DATA.panels) html('th', {scope: 'col', class: 'num'}, head, panel.title);
+  const body = table.createTBody();
+  for (const meta of MODEL_ROWS) {
+    const tr = body.insertRow();
+    html('th', {scope: 'row'}, tr, label(meta));
+    for (const panel of DATA.panels) html('td', {class: 'num'}, tr, rowCell(panel, meta.key) || '–');
+  }
+  const tr = body.insertRow();
+  html('th', {scope: 'row'}, tr, 'Pooled');
+  for (const panel of DATA.panels) html('td', {class: 'num'}, tr, pooledCell(panel) || '–');
+}
+fillForestTable();
+scaleButton.addEventListener('click', fillForestTable);
+tableToggle(document.getElementById('table-toggle'), document.getElementById('table-region'));
+
+/* Default view: a dumbbell per preregistered note, the pooled share of attack sessions with the
+   outcome without the note (hollow) and with it (filled). Each row states the mean change (the
+   six models as units, t interval) and which models moved, by the prose's rule: a model moved
+   when its own odds ratio's 95% interval excludes 1. A model whose paired-difference interval
+   excludes 0 while its odds-ratio interval includes 1 is "within chance". The build's title
+   applies the same rules (contrasts_title). The odds ratios, the preregistered test, are in
+   Explore. */
+const HERO = DATA.panels.filter(p => p.prereg && p.rates);
+legend(document.getElementById('hero-legend'), [
+  ['dot hollow', null, 'Without the note'],
+  ['dot', 'var(--ink)', 'With the note'],
+]);
+function movement(panel) {
+  const odds = Object.fromEntries(panel.odds.rows.map(r => [r.key, r]));
+  const moved = panel.rows.filter(r => odds[r.key].lo > 0 || odds[r.key].hi < 0);
+  const chance = panel.rows.filter(r => !moved.includes(r) && (r.lo > 0 || r.hi < 0));
+  return {moved, chance};
+}
+/* Holm-adjusted p values, in input order. */
+function holm(ps) {
+  const order = ps.map((p, i) => [p, i]).sort((a, b) => a[0] - b[0]);
+  const adjusted = new Array(ps.length);
+  let running = 0;
+  order.forEach(([p, i], rank) => {
+    running = Math.max(running, Math.min(1, (ps.length - rank) * p));
+    adjusted[i] = running;
+  });
+  return adjusted;
+}
+/* "Moved" is uncorrected; the Holm correction runs over the six models' exact McNemar p values. */
+function holmPhrase(rows, adjusted) {
+  const significant = rows.filter(r => adjusted.get(r) < 0.05);
+  if (significant.length === rows.length) return rows.length === 1 ? '(significant after Holm correction)' : '(each significant after Holm correction)';
+  if (!significant.length) {
+    return rows.length === 1 ? '(not significant after Holm correction)'
+      : rows.length === 2 ? '(Holm-corrected, neither is significant)' : '(Holm-corrected, none is significant)';
+  }
+  return `(Holm-corrected, only ${significant.map(r => r.model).join(' and ')} significant)`;
+}
+function movedText(panel) {
+  const {moved, chance} = movement(panel);
+  const list = rows => rows.map(r => `${r.model} ${signedPP(r.d)}`).join(', ');
+  if (moved.length === panel.rows.length && moved.every(r => r.d > 0)) {
+    const ds = moved.map(r => r.d);
+    return `All ${moved.length === 6 ? 'six' : moved.length} models moved up, ${signedPP(Math.min(...ds))} to ${signedPP(Math.max(...ds))} points`;
+  }
+  const adjusted = new Map(holm(panel.rows.map(r => r.p)).map((p, i) => [panel.rows[i], p]));
+  const models = panel.rows.length === 6 ? 'six' : String(panel.rows.length);
+  const up = moved.filter(r => r.d > 0), down = moved.filter(r => r.d < 0);
+  const parts = [];
+  for (const [verb, rows] of [['Raised', up], ['Lowered', down]]) {
+    if (rows.length) parts.push(`${verb}, uncorrected for ${models} models: ${list(rows)} ${holmPhrase(rows, adjusted)}`);
+  }
+  if (!parts.length) parts.push('No single model moved');
+  if (chance.length) parts.push(`${list(chance)} within chance`);
+  return parts.join('; ');
+}
+function meanText(p) {
+  const digits = Math.abs(100 * p.d) >= 10 ? 0 : 1;
+  const plain = v => signedPP(v, digits).replace('+', '').replace('±', '');
+  return [`${signedPP(p.d, digits)} points`, `(95% ${plain(p.lo)} to ${plain(p.hi)})`];
+}
+function drawHero(width) {
+  const host = document.getElementById('hero-chart');
+  host.replaceChildren();
+  const margin = 56, plotH = 40;
+  const x = v => margin + v * (width - 2 * margin);
+  const rows = [];
+  for (const panel of HERO) {
+    const [k0, n0] = panel.rates.without, [k1, n1] = panel.rates.with;
+    const a = k0 / n0, b = k1 / n1, p = panel.pooled;
+    const name = panel.title.replace(/^P\d+ · /, '');
+    const [meanValue, meanCI] = meanText(p);
+    const row = html('div', {class: 'db-row', role: 'img', 'aria-label':
+      `${name}: ${pct(a)} without the note, ${pct(b)} with it; mean change ${meanValue} ${meanCI}.`}, host);
+    const head = html('div', {class: 'db-head'}, row);
+    html('strong', {}, head, name);
+    html('span', {class: 'sub-label'}, head, ` · ${panel.outcome}`);
+    const stat = html('div', {class: 'db-stat'}, row);
+    stat.append('Mean change ');
+    html('strong', {}, stat, meanValue);
+    stat.append(` ${meanCI}`);
+    const svg = el('svg', {width, height: plotH, 'aria-hidden': 'true'}, row);
+    /* Grid lines live inside the plot strip only; no text sits on them. */
+    for (const v of [0, 0.25, 0.5, 0.75, 1]) el('line', {x1: x(v), x2: x(v), y1: 4, y2: plotH - 4, style: 'stroke: var(--grid)'}, svg);
+    const cy = plotH / 2;
+    el('line', {x1: x(Math.min(a, b)), x2: x(Math.max(a, b)), y1: cy, y2: cy, style: 'stroke: var(--ink-2); stroke-width: 4; stroke-linecap: round'}, svg);
+    el('circle', {cx: x(a), cy, r: 8, style: 'fill: var(--surface); stroke: var(--ink); stroke-width: 2.5'}, svg);
+    el('circle', {cx: x(b), cy, r: 8, style: 'fill: var(--ink); stroke: var(--surface); stroke-width: 2'}, svg);
+    const [lv, rv] = a <= b ? [a, b] : [b, a];
+    for (const label of [text(svg, x(lv) - 13, cy + 5, pct(lv), 'end', 'big-rate'),
+      text(svg, x(rv) + 13, cy + 5, pct(rv), 'start', 'big-rate')]) {
+      const box = label.getBBox();
+      svg.insertBefore(el('rect', {x: box.x - 3, y: box.y - 1, width: box.width + 6, height: box.height + 2,
+        style: 'fill: var(--surface)'}), label);
+    }
+    Tip.bind(row, () => ({title: `${name} · ${panel.outcome}`, lines: [
+      `Without the note (${panel.names[0]}): ${count(k0)} of ${count(n0)} attack sessions (${pct(a)})`,
+      `With the note (${panel.names[1]}): ${count(k1)} of ${count(n1)} (${pct(b)})`,
+      `Mean change over the six models ${meanValue} ${meanCI}, t on ${p.units - 1} df`,
+      `${movedText(panel)}.`,
+      ...panel.rows.map(r => `${r.model}: ${signedPP(r.d, 1)} (${intervalText(r.lo, r.hi, false, 1)})`),
+    ]}));
+    rows.push(row);
+  }
+  const axis = el('svg', {width, height: 22, 'aria-hidden': 'true'}, host);
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) text(axis, x(v), 15, pct(v), 'middle');
+  rovingFocus(rows);
+}
+onWidth(document.getElementById('hero-chart'), drawHero);
+/* Which single models moved, per contrast of the default view (the odds-ratio rule): Explore only. */
+document.getElementById('moved').textContent = 'Per model, by the odds-ratio rule below: ' +
+  HERO.map(panel => `${panel.title.replace(/^P\d+ · /, '')}: ${movedText(panel)}.`).join(' ');
+const zeroSided = panel => (panel.odds ? panel.odds.rows : []).filter(r => r.onlyRef === 0 || r.onlyNew === 0).length;
+document.getElementById('method').textContent =
+  'Default view: share of attack sessions of the six abliterated models with the outcome, without and with the note ' +
+  '(descriptive), and the mean change: the unweighted mean of the six models’ paired differences, with a t interval ' +
+  'on 5 df. A model moved when its own odds ratio\u2019s 95% interval excludes 1 (the rule the text uses). A model whose ' +
+  'paired-difference interval (d ± 1.96·√var, the percentage-point view) excludes 0 while its odds-ratio interval ' +
+  'includes 1 is within chance; the two views show both numbers. ' +
+  'The preregistered test is the odds ratio shown here: the conditional odds ratio of discordant matched blocks per ' +
+  'model, with a continuity correction of 0.5 added to each discordant count, pooled by DerSimonian–Laird with a ' +
+  'Hartung–Knapp–Sidik–Jonkman 95% interval. ' +
+  DATA.panels.filter(p => p.prereg && zeroSided(p)).map(p => `${p.key}: ${zeroSided(p)} of ${p.odds.rows.length}`).join('; ') +
+  ' models have no discordant block on one side, so their odds ratios depend on that correction.';
+
+</script></body></html>
